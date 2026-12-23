@@ -1,0 +1,52 @@
+@model StaffAircraftVm
+@{
+    ViewData["Title"] = "Aircraft & Seat Availability";
+    Layout = "_StaffLayout";
+}
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="panel-title mb-0">Fleet &amp; Seat Map Overview</h6>
+        @if (Model.IsAdmin)
+        {
+            <div><button class="btn btn-outline-navy btn-sm" data-bs-toggle="modal" data-bs-target="#addAirlineModal">+ Airline</button>
+            <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#addAircraftModal">+ Add Aircraft</button></div>
+        }
+    </div>
+    <div class="row g-4" data-page-size="6">
+        @foreach (var a in Model.Aircraft)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="aircraft-card">
+                    <h6>@a.Model <span class="text-muted small">#@a.Registration</span> @(a.Active ? "" : "(inactive)")</h6>
+                    <div class="text-muted small mb-1">@a.Airline · utilisation of upcoming flights @a.Utilization%</div>
+                    <div class="seat-bar"><div class="seat-bar-fill" style="width:@a.Utilization%"></div></div>
+                    <div class="d-flex justify-content-between small text-muted mt-2"><span>First: @a.First</span><span>Business: @a.Business</span><span>Club: @a.Club</span></div>
+                    @if (Model.IsAdmin)
+                    {
+                        <a class="btn btn-sm btn-brand mt-2 me-1" asp-controller="Admin" asp-action="SeatMapEditor" asp-route-id="@a.Id">Edit seat map</a>
+                        <form asp-action="SetAircraftActive" method="post" class="mt-2 d-inline"><input type="hidden" name="id" value="@a.Id" /><input type="hidden" name="active" value="@((!a.Active).ToString().ToLower())" />
+                        <button class="btn btn-sm btn-outline-navy">@(a.Active ? "Deactivate" : "Activate")</button></form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@if (Model.IsAdmin)
+{
+<div class="modal fade" id="addAirlineModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" asp-action="AddAirline" method="post">
+    <div class="modal-header"><h5 class="modal-title">Add Airline</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body row g-3"><div class="col-4"><label class="form-label">Code</label><input class="form-control" name="code" maxlength="2" required /></div><div class="col-8"><label class="form-label">Name</label><input class="form-control" name="name" required /></div></div>
+    <div class="modal-footer"><button class="btn btn-brand">Save</button></div></form></div></div>
+<div class="modal fade" id="addAircraftModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" asp-action="AddAircraft" method="post">
+    <div class="modal-header"><h5 class="modal-title">Add Aircraft</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body row g-3">
+        <div class="col-6"><label class="form-label">Registration</label><input class="form-control" name="registration" required /></div>
+        <div class="col-6"><label class="form-label">Model</label><input class="form-control" name="model" required /></div>
+        <div class="col-12"><label class="form-label">Airline</label><select class="form-select" name="airlineId">@foreach (var x in Model.Airlines) { <option value="@x.Id">@x.Text</option> }</select></div>
+        <div class="col-4"><label class="form-label">First seats</label><input type="number" min="0" class="form-control" name="first" value="0" /></div>
+        <div class="col-4"><label class="form-label">Business seats</label><input type="number" min="0" class="form-control" name="business" value="0" /></div>
+        <div class="col-4"><label class="form-label">Club seats</label><input type="number" min="0" class="form-control" name="club" value="0" /></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-brand">Save</button></div></form></div></div>
+}

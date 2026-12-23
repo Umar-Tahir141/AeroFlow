@@ -1,0 +1,74 @@
+@model List<TripViewModel>
+@{
+    ViewData["Title"] = "My Trips";
+    Layout = "_CustomerLayout";
+}
+
+<p class="text-muted mb-4">Your blocked and confirmed reservations.</p>
+
+@if (TempData["BookingMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["BookingMessage"]</div>
+}
+@if (TempData["BookingError"] != null)
+{
+    <div class="alert alert-danger">@TempData["BookingError"]</div>
+}
+
+<div class="panel-card mb-4">
+    <h6 class="panel-title">Confirm a blocked ticket</h6>
+    <form asp-controller="Customer" asp-action="ConfirmBlock" method="post" class="row g-2 align-items-end">
+        <div class="col-md-8"><label class="form-label">Blocking number</label><input class="form-control" name="blockingNumber" placeholder="e.g. BLK-ABCD2345" required /></div>
+        <div class="col-md-4 d-grid"><button class="btn btn-brand" type="submit">Pay &amp; Confirm (simulated)</button></div>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <!-- Empty state -->
+    <div class="state-box text-center py-5">
+        <p class="mb-2">You don't have any trips yet.</p>
+        <a class="btn btn-brand btn-sm" asp-controller="Home" asp-action="Index">Search Flights</a>
+    </div>
+}
+else
+{
+    <div class="trip-list" data-page-size="5">
+        @foreach (var trip in Model)
+        {
+            var statusClass = trip.Status switch
+            {
+                "Confirmed" => "status-confirmed",
+                "Blocked" => "status-blocked",
+                "Cancelled" or "Expired" => "status-cancelled",
+                _ => ""
+            };
+            <div class="trip-card">
+                <div class="trip-card-main">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="status-pill @statusClass">@trip.Status</span>
+                        <span class="text-muted small">@trip.RefLabel: @trip.BookingRef</span>
+                    </div>
+                    <h5 class="mb-1">@trip.Route</h5>
+                    <p class="text-muted mb-0 small">
+                        Flight @trip.FlightNumber · @trip.TravelDate.ToString("ddd, dd MMM yyyy") · @trip.TravelClass Class
+                    </p>
+                </div>
+                <div class="trip-card-actions">
+                    <div class="fw-semibold mb-2">$@trip.Amount.ToString("N0")</div>
+                    <a class="btn btn-outline-navy btn-sm mb-2 w-100"
+                       asp-controller="Customer" asp-action="BookingDetails" asp-route-bookingRef="@trip.BookingRef">
+                        View Details
+                    </a>
+                    @if (trip.Status == "Confirmed" || trip.Status == "Blocked")
+                    {
+                        <a class="btn btn-brand btn-sm w-100"
+                           asp-controller="Customer" asp-action="ManageBooking" asp-route-bookingRef="@trip.BookingRef">
+                            Manage Booking
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

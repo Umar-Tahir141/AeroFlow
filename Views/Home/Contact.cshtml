@@ -1,0 +1,87 @@
+@model ContactViewModel
+@{
+    ViewData["Title"] = "Contact & Support";
+}
+
+<section class="page-hero page-hero-img" style="--hero-img:url('/images/contact/contact-hero-enigne.jpeg')">
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="hero-eyebrow"><span class="dot"></span> Support 24/7</span>
+                <h1 class="display-5 fw-bold">We're here <span class="hero-accent">whenever</span> you need us.</h1>
+                <p class="hero-sub-light mt-3">Questions about a booking, a refund or a flight? Real people, real answers, at any hour.</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-glass">
+                    <div class="hero-glass-row"><span class="hero-glass-ic"><partial name="_Icon" model='"headset"' /></span><div><strong>Live support</strong><small>Average reply under 5 min</small></div></div>
+                    <div class="hero-glass-row"><span class="hero-glass-ic"><partial name="_Icon" model='"mail"' /></span><div><strong>Email</strong><small>Replies within 24 hours</small></div></div>
+                    <div class="hero-glass-row"><span class="hero-glass-ic"><partial name="_Icon" model='"shield"' /></span><div><strong>Booking protection</strong><small>Free changes on eligible fares</small></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-4">
+            <div class="contact-info-card mb-3">
+                <div class="contact-icon"><partial name="_Icon" model='"phone"' /></div>
+                <h6>Call Us</h6>
+                <p class="text-muted mb-0">+1 (800) 555-0199<br />Available 24/7</p>
+            </div>
+            <div class="contact-info-card mb-3">
+                <div class="contact-icon"><partial name="_Icon" model='"mail"' /></div>
+                <h6>Email Us</h6>
+                <p class="text-muted mb-0">support@aeroflow.example<br />Replies within 24 hours</p>
+            </div>
+            <div class="contact-info-card">
+                <div class="contact-icon"><partial name="_Icon" model='"pin"' /></div>
+                <h6>Head Office</h6>
+                <p class="text-muted mb-0">AeroFlow Plaza, Terminal Road<br />Lahore, Pakistan</p>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="panel-card-light">
+                <h5 class="mb-3">Send us a message</h5>
+
+                @if (TempData["ContactSuccess"] != null)
+                {
+                    <div class="alert alert-success">@TempData["ContactSuccess"]</div>
+                }
+
+                <form asp-controller="Home" asp-action="Contact" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none validation-summary"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="FullName">Full Name</label>
+                            <input class="form-control" asp-for="FullName" />
+                            <span asp-validation-for="FullName" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="Email">Email</label>
+                            <input class="form-control" asp-for="Email" />
+                            <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Subject">Subject</label>
+                            <input class="form-control" asp-for="Subject" placeholder="Booking enquiry, refund, feedback..." />
+                            <span asp-validation-for="Subject" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Message">Message</label>
+                            <textarea class="form-control" asp-for="Message" rows="5"></textarea>
+                            <span asp-validation-for="Message" class="invalid-feedback d-block"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-brand mt-4">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

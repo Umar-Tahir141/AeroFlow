@@ -1,0 +1,72 @@
+@model StaffScheduleVm
+@{
+    ViewData["Title"] = "Flight Schedule Management";
+    Layout = "_StaffLayout";
+}
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h6 class="panel-title mb-0">Scheduled flights</h6>
+        <form method="get" class="d-flex gap-2">
+            <input class="form-control form-control-sm" name="q" value="@Model.Q" placeholder="Flight no." />
+            <input class="form-control form-control-sm" type="date" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            <button class="btn btn-sm btn-outline-navy">Filter</button>
+        </form>
+        @if (Model.IsAdmin) { <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#addFlightModal">+ Add Flight</button> }
+    </div>
+    <table class="table staff-table" data-page-size="10">
+        <thead><tr><th>Flight No.</th><th>Origin</th><th>Destination</th><th>Departure (local)</th><th>Arrival (local)</th><th>Aircraft</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Rows)
+        {
+            var cls = r.Status == "Scheduled" ? "status-confirmed" : r.Status == "Delayed" ? "status-blocked" : "status-cancelled";
+            <tr>
+                <td>@r.FlightNumber @(r.TimingChanged ? "⚠" : "")</td><td>@r.Origin</td><td>@r.Destination</td>
+                <td>@r.DepLocal.ToString("dd MMM HH:mm")</td><td>@r.ArrLocal.ToString("dd MMM HH:mm")</td><td>@r.Aircraft</td><td>@r.Sold / @r.Total</td>
+                <td><span class="status-pill @cls">@r.Status</span></td>
+                <td><button class="btn btn-sm btn-outline-navy edit-flight-btn" data-bs-toggle="modal" data-bs-target="#editFlightModal"
+                    data-id="@r.Id" data-flight="@r.FlightNumber" data-route="@r.Origin → @r.Destination" data-dep="@r.DepLocal.ToString("yyyy-MM-dd'T'HH:mm")" data-arr="@r.ArrLocal.ToString("yyyy-MM-dd'T'HH:mm")" data-status="@r.Status">Edit</button> <a class="btn btn-sm btn-outline-navy" asp-controller="Seats" asp-action="Flight" asp-route-scheduleId="@r.Id">Seats</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.IsAdmin)
+{
+<div class="modal fade" id="addFlightModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><form class="modal-content" asp-action="AddFlight" method="post">
+        <div class="modal-header"><h5 class="modal-title">Add New Flight (daily)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body"><div class="row g-3">
+            <div class="col-6"><label class="form-label">Flight Number</label><input class="form-control" name="flightNumber" placeholder="AF901" required /></div>
+            <div class="col-6"><label class="form-label">Route</label><select class="form-select" name="routeId">@foreach (var x in Model.Routes) { <option value="@x.Id">@x.Text</option> }</select></div>
+            <div class="col-6"><label class="form-label">Airline</label><select class="form-select" name="airlineId">@foreach (var x in Model.Airlines) { <option value="@x.Id">@x.Text</option> }</select></div>
+            <div class="col-6"><label class="form-label">Aircraft</label><select class="form-select" name="aircraftId">@foreach (var x in Model.Aircraft) { <option value="@x.Id">@x.Text</option> }</select></div>
+            <div class="col-6"><label class="form-label">Local departure time</label><input type="time" class="form-control" name="departureTime" required /></div>
+            <div class="col-6"><label class="form-label">Duration (minutes)</label><input type="number" class="form-control" name="durationMinutes" min="20" required /></div>
+            <div class="col-4"><label class="form-label">Club fare</label><input type="number" step="0.01" class="form-control" name="club" required /></div>
+            <div class="col-4"><label class="form-label">Business fare</label><input type="number" step="0.01" class="form-control" name="business" required /></div>
+            <div class="col-4"><label class="form-label">First fare</label><input type="number" step="0.01" class="form-control" name="first" required /></div>
+        </div></div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button><button class="btn btn-brand">Save Flight</button></div>
+    </form></div>
+</div>
+}
+
+<!-- Edit timings / status of one dated flight. Affected customers see highlighted changes and may be emailed. -->
+<div class="modal fade" id="editFlightModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><form class="modal-content" asp-action="ChangeSchedule" method="post">
+        <input type="hidden" name="id" id="editId" />
+        <div class="modal-header"><h5 class="modal-title">Edit Flight — <span id="editFlightNumber"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <p class="text-muted small" id="editFlightRoute"></p>
+            <div class="row g-3">
+                <div class="col-6"><label class="form-label">Departure (airport-local)</label><input type="datetime-local" class="form-control" name="departureLocal" id="editDep" required /></div>
+                <div class="col-6"><label class="form-label">Arrival (airport-local)</label><input type="datetime-local" class="form-control" name="arrivalLocal" id="editArr" required /></div>
+                <div class="col-12"><label class="form-label">Status</label>
+                    <select class="form-select" name="status" id="editStatus"><option value="Scheduled">Scheduled</option><option value="Delayed">Delayed</option><option value="Cancelled">Cancelled</option></select></div>
+            </div>
+            <div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="notify" value="true" id="editNotify" checked /><label class="form-check-label small" for="editNotify">Email booked passengers about this change</label></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button><button class="btn btn-brand">Save Changes</button></div>
+    </form></div>
+</div>

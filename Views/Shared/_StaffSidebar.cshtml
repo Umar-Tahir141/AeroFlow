@@ -1,0 +1,46 @@
+@{
+    string current = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string IsActive(string action) => current.Equals(action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<aside class="staff-sidebar">
+    <div class="staff-brand">
+        <img src="~/images/AeroFlow-logo.png" style="filter: brightness(0) invert(1);" alt="AeroFlow logo" class="brand-logo" />
+        
+    </div>
+    <nav class="staff-nav">
+        <a class="staff-nav-link @IsActive("Index")" asp-controller="Staff" asp-action="Index">
+            <i class="bi-grid"></i> Dashboard
+        </a>
+        <a class="staff-nav-link @IsActive("Schedule")" asp-controller="Staff" asp-action="Schedule">
+            <i class="bi-clock"></i> Flight Schedule
+        </a>
+        <a class="staff-nav-link @IsActive("Routes")" asp-controller="Staff" asp-action="Routes">
+            <i class="bi-signpost"></i> Airports &amp; Routes
+        </a>
+        <a class="staff-nav-link @IsActive("Aircraft")" asp-controller="Staff" asp-action="Aircraft">
+            <i class="bi-airplane"></i> Aircraft &amp; Seats
+        </a>
+        <a class="staff-nav-link @IsActive("Pricing")" asp-controller="Staff" asp-action="Pricing">
+            <i class="bi-tag"></i> Pricing &amp; Rules
+        </a>
+        <a class="staff-nav-link @IsActive("Reservations")" asp-controller="Staff" asp-action="Reservations">
+            <i class="bi-journal-check"></i> Reservations
+        </a>
+        <a class="staff-nav-link @IsActive("Cancellations")" asp-controller="Staff" asp-action="Cancellations">
+            <i class="bi-x-circle"></i> Cancellations &amp; Reschedule
+        </a>
+        <a class="staff-nav-link @IsActive("NewBooking")" asp-controller="Staff" asp-action="NewBooking"><i class="bi-plus-circle"></i> New Booking</a>
+        <a class="staff-nav-link @IsActive("Customers")" asp-controller="Staff" asp-action="Customers"><i class="bi-people"></i> Customers</a>
+        <a class="staff-nav-link @IsActive("Payments")" asp-controller="Staff" asp-action="Payments"><i class="bi-credit-card"></i> Payments &amp; Refunds</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="staff-nav-link @IsActive("StaffAccounts")" asp-controller="Admin" asp-action="StaffAccounts"><i class="bi-person-gear"></i> Staff Accounts</a>
+            <a class="staff-nav-link @IsActive("Config")" asp-controller="Admin" asp-action="Config"><i class="bi-sliders"></i> Policies &amp; Settings</a>
+            <a class="staff-nav-link @IsActive("AuditLog")" asp-controller="Admin" asp-action="AuditLog"><i class="bi-clipboard-data"></i> Staff Activity Log</a>
+        }
+        <hr class="staff-nav-divider" />
+        <a class="staff-nav-link" asp-controller="Home" asp-action="Index">
+            <i class="bi-box-arrow-left"></i> Back to Customer Site
+        </a>
+    </nav>
+</aside>

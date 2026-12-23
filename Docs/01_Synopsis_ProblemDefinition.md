@@ -1,0 +1,5 @@
+# Synopsis
+AeroFlow is a full-stack Airline Reservation System (ASP.NET Core MVC .NET 10, C#, EF Core, SQL Server, HTML/CSS/JS). It lets guests search flights, registered customers block/buy/confirm/cancel/reschedule tickets, and clerks/administrators run the same operations plus master-data maintenance. Three logical databases (SQL schemas `usr`, `sched`, `resv`) live in one SQL Server database. Payments are simulated.
+
+# Problem Definition
+Airlines need to reduce repetitive clerk work, show customers every valid itinerary (direct or connecting) for an origin–destination pair, price tickets flexibly, hold seats without cost for a limited time, and keep seat counts exact under concurrent use. Customers need simple search, clear prices and cancellation rules, easy ticket status, and the ability to change trips. AeroFlow solves this with a database-driven search engine, a transactional reservation core shared by both interfaces, automatic block expiry and reminders, and a Sky Miles loyalty ledger.

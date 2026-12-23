@@ -1,0 +1,174 @@
+/* ==========================================================================
+   AeroFlow — Public site additions (About, Contact, Destinations, Promo)
+   Append-only file so the Day 1 aeroflow-customer.css stays untouched;
+   loaded right after it in _Layout.cshtml.
+   ========================================================================== */
+
+/* ----- Generic page hero (About / Contact) ----- */
+.page-hero {
+    background: linear-gradient(135deg, var(--af-navy) 0%, var(--af-navy-dark) 100%);
+    padding: 3.5rem 0;
+    color: #fff;
+}
+.page-hero h1 { color: #fff; margin-bottom: .5rem; }
+.hero-sub-light { color: #c6d3e8; font-size: 1.05rem; margin-bottom: 0; }
+
+/* ----- About stats ----- */
+.about-stat-card {
+    background: var(--af-grey-50);
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.5rem 1rem;
+}
+.about-stat-value { font-size: 1.8rem; font-weight: 800; color: var(--af-navy); }
+.about-stat-label { font-size: .8rem; color: var(--af-grey-500); }
+
+/* ----- Popular destinations ----- */
+.destination-card {
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    overflow: hidden;
+    height: 100%;
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+.destination-card:hover {
+    box-shadow: var(--af-shadow);
+    transform: translateY(-4px);
+}
+.destination-card-img {
+    position: relative;
+    height: 160px;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+/* Dark gradient so the IATA code stays legible over any photo */
+.destination-card-img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6,20,42,0) 40%, rgba(6,20,42,.65) 100%);
+}
+.destination-card-img:hover { transform: scale(1.04); }
+.destination-iata {
+    position: relative;
+    z-index: 1;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: #fff;
+    letter-spacing: .08em;
+    padding: .6rem .9rem;
+    text-shadow: 0 1px 6px rgba(0,0,0,.5);
+}
+.destination-card-body { padding: 1.1rem; }
+
+/* ----- Promo banner ----- */
+.promo-banner {
+    background: linear-gradient(90deg, var(--af-navy), var(--af-blue-dark));
+    border-radius: var(--af-radius);
+    padding: 2rem 2.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+.promo-sub { color: #c6d3e8; }
+
+/* ----- Contact page ----- */
+.contact-info-card {
+    background: var(--af-grey-50);
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius-sm);
+    padding: 1.1rem 1.25rem;
+}
+.contact-icon { font-size: 1.4rem; margin-bottom: .4rem; }
+.panel-card-light {
+    background: #fff;
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.75rem;
+}
+
+/* ===== Premium icons (single colour) ===== */
+.af-icon { width: 1em; height: 1em; display: block; }
+.perk-icon, .contact-icon, .mini-ic, .hero-glass-ic {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 52px; height: 52px; border-radius: 14px; font-size: 26px;
+    color: var(--af-blue); background: rgba(30,136,255,.10);
+    border: 1px solid rgba(30,136,255,.18); margin-bottom: .75rem;
+}
+.contact-icon { width: 44px; height: 44px; font-size: 22px; }
+.state-icon { display: inline-flex; font-size: 1.25rem; color: var(--af-blue); vertical-align: -4px; margin-right: .4rem; }
+.search-swap-btn { color: var(--af-blue); }
+.search-swap-btn .af-icon { font-size: 1.15rem; }
+
+/* ===== Image heroes ===== */
+.page-hero-img {
+    position: relative; overflow: hidden; padding: 5rem 0;
+    background: linear-gradient(100deg, rgba(8,27,52,.92) 0%, rgba(8,27,52,.72) 55%, rgba(8,27,52,.45) 100%), var(--hero-img) center/cover;
+}
+.page-hero-img::after {
+    content: ""; position: absolute; width: 420px; height: 420px; right: -120px; top: -140px;
+    background: radial-gradient(circle, rgba(30,136,255,.45), transparent 70%); pointer-events: none;
+}
+.hero-eyebrow {
+    display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem; margin-bottom: 1rem;
+    border-radius: 999px; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; backdrop-filter: blur(6px);
+}
+.hero-eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #4aa8ff; box-shadow: 0 0 0 4px rgba(74,168,255,.3); }
+.hero-accent { background: linear-gradient(90deg, #6fc0ff, #1e88ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn-hero-ghost { color: #fff; border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.08); }
+.btn-hero-ghost:hover { background: rgba(255,255,255,.18); color: #fff; }
+.hero-glass {
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.22); border-radius: 20px;
+    padding: 1.25rem; backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0,0,0,.25);
+}
+.hero-glass-row { display: flex; align-items: center; gap: 1rem; padding: .6rem .4rem; color: #fff; }
+.hero-glass-row + .hero-glass-row { border-top: 1px solid rgba(255,255,255,.14); }
+.hero-glass-row strong { display: block; }
+.hero-glass-row small { color: #c6d3e8; }
+.hero-glass-ic { margin: 0; flex: none; width: 46px; height: 46px; font-size: 22px; color: #6fc0ff; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.22); }
+
+/* ===== Flight details page ===== */
+.lookup-wrap { max-width: 820px; margin: -3.5rem auto 0; position: relative; z-index: 3; }
+.lookup-wrap .search-card { box-shadow: 0 20px 50px rgba(11,37,69,.18); }
+.chip-btn { border: 1px solid var(--af-grey-200); background: #fff; color: var(--af-navy); border-radius: 999px; padding: .2rem .9rem; font-size: .82rem; font-weight: 600; }
+.chip-btn:hover { border-color: var(--af-blue); color: var(--af-blue); }
+.feature-photo { min-height: 300px; height: 100%; border-radius: var(--af-radius); background-size: cover; background-position: center; display: flex; align-items: flex-end; overflow: hidden; position: relative; }
+.feature-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(6,20,42,.85)); }
+.feature-photo-text { position: relative; z-index: 1; padding: 1.5rem; color: #fff; }
+.feature-photo-text h4 { color: #fff; }
+.mini-tile { background: var(--af-grey-50); border: 1px solid var(--af-grey-200); border-radius: var(--af-radius); padding: 1.1rem; height: 100%; }
+.mini-tile p { font-size: .85rem; color: var(--af-grey-500); margin: 0; }
+.mini-ic { width: 40px; height: 40px; font-size: 20px; border-radius: 11px; margin-bottom: .5rem; }
+.route-tile { height: 130px; border-radius: var(--af-radius); background-size: cover; background-position: center; display: flex; align-items: flex-end; position: relative; overflow: hidden; }
+.route-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(6,20,42,.85)); }
+.route-tile div { position: relative; z-index: 1; padding: .8rem; color: #fff; }
+.route-tile strong, .route-tile small { display: block; }
+.route-tile small { color: #c6d3e8; }
+
+/* ===== Extra sections (Index / About) ===== */
+.section-soft { background: var(--af-grey-50); }
+.section-eyebrow { color: var(--af-blue); font-weight: 700; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+.step-card, .review-card, .timeline-card, .team-card {
+    position: relative; background: #fff; border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius); padding: 1.75rem; height: 100%; transition: box-shadow .2s, transform .2s;
+}
+.step-card:hover, .review-card:hover, .timeline-card:hover, .team-card:hover { box-shadow: var(--af-shadow); transform: translateY(-4px); }
+.step-num { position: absolute; top: 1rem; right: 1.25rem; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 2rem; color: var(--af-grey-200); }
+.split-photo { min-height: 380px; border-radius: 20px; background: var(--af-navy) center/cover; box-shadow: 0 20px 50px rgba(11,37,69,.18); }
+.check-list { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 1rem; }
+.check-list li { display: flex; gap: .9rem; align-items: flex-start; }
+.check-list small { display: block; color: var(--af-grey-500); }
+.check-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; font-size: 20px; border-radius: 11px; color: var(--af-blue); background: rgba(30,136,255,.10); border: 1px solid rgba(30,136,255,.18); }
+.review-stars { display: flex; gap: .15rem; font-size: 1rem; color: var(--af-blue); margin-bottom: .75rem; }
+.review-stars .af-icon { fill: currentColor; }
+.avatar-circle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--af-blue); color: #fff; font-weight: 700; }
+.avatar-circle.lg { width: 72px; height: 72px; font-size: 1.6rem; }
+.timeline-year { display: inline-block; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--af-blue); margin-bottom: .25rem; }
+.team-card { text-align: center; }

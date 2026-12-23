@@ -1,0 +1,106 @@
+@model FlightOption
+@{
+    // ViewData["SelectName"] = "onward" | "returnKey" turns the Select button into a radio choice (PDF section 11).
+    var selectName = ViewData["SelectName"] as string;
+    var first = Model.Segments.First();
+    var last = Model.Segments.Last();
+    var seatClass = Model.AvailableSeats == 0 ? "seats-full" : Model.AvailableSeats <= 4 ? "seats-low" : "seats-ok";
+    var seatText = Model.AvailableSeats == 0 ? "Sold out" : $"{Model.AvailableSeats} seats left";
+    var uid = (selectName ?? "x") + Model.Id;
+}
+<div class="flight-card">
+    <div class="flight-card-main">
+        <div class="flight-stop-badge">@(Model.IsDirect ? "Direct" : $"{Model.Stops} stop{(Model.Stops > 1 ? "s" : "")}")</div>
+
+        <div class="flight-route">
+            <div class="flight-endpoint">
+                <div class="flight-time">@first.Departure.ToString("HH:mm")</div>
+                <div class="flight-code">@first.FromIata</div>
+                <div class="text-muted small">@first.Departure.ToString("ddd dd MMM") · @first.DepartureZone</div>
+            </div>
+
+            <div class="flight-path">
+                <div class="flight-duration">@AeroFlow.Infrastructure.DurationFormat.Format(Model.Duration)</div>
+                <div class="flight-line">
+                    <span class="dot"></span>
+                    @for (int i = 1; i < Model.Segments.Count; i++) { <span class="dot mid"></span> }
+                    <span class="dot"></span>
+                </div>
+                <div class="flight-number text-muted">@string.Join(" + ", Model.Segments.Select(s => s.FlightNumber))</div>
+            </div>
+
+            <div class="flight-endpoint text-end">
+                <div class="flight-time">@last.Arrival.ToString("HH:mm")@(last.Arrival.Date > first.Departure.Date ? " +" + (last.Arrival.Date - first.Departure.Date).Days : "")</div>
+                <div class="flight-code">@last.ToIata</div>
+                <div class="text-muted small">@last.Arrival.ToString("ddd dd MMM") · @last.ArrivalZone</div>
+            </div>
+        </div>
+
+        <div class="flight-meta">
+            <span class="badge-seats @seatClass">@seatText</span>
+            <span class="text-muted small">@string.Join(", ", Model.Segments.Select(s => s.Aircraft).Distinct())</span>
+            @if (!Model.IsDirect)
+            {
+                <button class="btn btn-link btn-sm p-0 leg-details-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#legs-@uid">View connection details</button>
+            }
+        </div>
+
+        @if (!Model.IsDirect)
+        {
+            <!-- Every leg, the transfer airport and layover (computed in UTC so time zones are handled). -->
+            <div class="collapse" id="legs-@uid">
+                <div class="leg-breakdown">
+                    @for (int i = 0; i < Model.Segments.Count; i++)
+                    {
+                        var seg = Model.Segments[i];
+                        <div class="leg-row">
+                            <div class="leg-flight-no">@seg.FlightNumber</div>
+                            <div class="leg-route">
+                                <span class="fw-semibold">@seg.FromIata</span> @seg.Departure.ToString("HH:mm")
+                                <span class="leg-arrow">→</span>
+                                <span class="fw-semibold">@seg.ToIata</span> @seg.Arrival.ToString("HH:mm")
+                            </div>
+                            <div class="text-muted small">@seg.Aircraft</div>
+                        </div>
+                        @if (i < Model.Segments.Count - 1)
+                        {
+                            var layover = Model.Segments[i + 1].DepartureUtc - seg.ArrivalUtc;
+                            <div class="leg-layover">⏱ Transfer at <strong>@seg.ToIata</strong> (@seg.ToCity) — layover @AeroFlow.Infrastructure.DurationFormat.Format(layover)</div>
+                        }
+                    }
+                    <div class="leg-total">Total journey duration: <strong>@AeroFlow.Infrastructure.DurationFormat.Format(Model.Duration)</strong></div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="flight-card-price">
+        @if (Model.Classes.Any())
+        {
+            var min = Model.Classes.Where(c => c.BaseFare > 0).Select(c => c.BaseFare).DefaultIfEmpty(0).Min();
+            <div class="price-label">From</div>
+            <div class="price-value">$@min.ToString("N0")</div>
+            <div class="price-sub">per adult, base fare</div>
+        }
+        else
+        {
+            <div class="price-label">Total for your party</div>
+            <div class="price-value">$@Model.TotalPrice.ToString("N0")</div>
+            <div class="price-sub">@Model.TravelClass · @Model.PriceTier fare</div>
+            @if (Model.FareDifference.HasValue)
+            {
+                <div class="small @(Model.FareDifference > 0 ? "text-danger" : "text-success")">@(Model.FareDifference > 0 ? "+" : "")$@Model.FareDifference.Value.ToString("N0") vs. current</div>
+            }
+        }
+        <button class="btn btn-link btn-sm p-0 cancellation-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#cancel-@uid">Cancellation info</button>
+        @if (!string.IsNullOrEmpty(selectName) && Model.AvailableSeats > 0)
+        {
+            <label class="btn btn-brand btn-sm mt-2 w-100 select-flight-label">
+                <input type="radio" class="select-flight-radio" name="@selectName" value="@Model.Id" style="margin-right:.4rem" /> Select
+            </label>
+        }
+    </div>
+</div>
+<div class="collapse" id="cancel-@uid">
+    <div class="cancellation-box">@Model.CancellationPolicy</div>
+</div>

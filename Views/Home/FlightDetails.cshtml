@@ -1,0 +1,110 @@
+@model FlightLookupViewModel
+@{
+    ViewData["Title"] = "Flight Details";
+}
+
+<section class="page-hero page-hero-img" style="--hero-img:url('/images/flightbook/white-jet-flying.jpeg')">
+    <div class="container position-relative">
+        <span class="hero-eyebrow"><span class="dot"></span> Flight lookup</span>
+        <h1 class="display-5 fw-bold">Flight <span class="hero-accent">details</span>, instantly.</h1>
+        <p class="hero-sub-light mt-3" style="max-width:560px">Enter a flight number and date to see times, duration, seats, fares and cancellation terms. No sign-in required.</p>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="lookup-wrap">
+<form class="search-card" asp-controller="Home" asp-action="FlightDetails" method="post" novalidate>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" asp-for="FlightNumber">Flight Number</label>
+                <input class="form-control" asp-for="FlightNumber" placeholder="e.g. AF101" />
+                <span asp-validation-for="FlightNumber" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" asp-for="TravelDate">Travel Date</label>
+                <input class="form-control" asp-for="TravelDate" type="date" />
+                <span asp-validation-for="TravelDate" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-brand">Check</button>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Searched)
+    {
+        if (Model.Result != null)
+        {
+            <div class="mt-4">
+                @if (Model.Result.TimingChanged)
+            {
+                <div class="alert alert-warning"><strong>Schedule changed.</strong> The times below differ from the originally published schedule.</div>
+            }
+            <partial name="_FlightCard" model="Model.Result" />
+            <div class="panel-card mt-3">
+                <h6 class="panel-title">Fares and seats by class</h6>
+                <table class="table staff-table mb-0">
+                    <thead><tr><th>Class</th><th>Base fare (per adult)</th><th>Seats available</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Result.Classes) { <tr><td>@c.Name</td><td>$@c.BaseFare.ToString("N0")</td><td>@c.Available</td></tr> }
+                    </tbody>
+                </table>
+                <p class="text-muted small mt-2 mb-0">Final price depends on how early you buy (flexible pricing) and your party. Status: @Model.Result.Segments[0].Status.</p>
+            </div>
+            </div>
+        }
+        else
+        {
+            <div class="state-box text-center py-5 mt-4">
+                <p class="mb-0"><span class="state-icon"><partial name="_Icon" model='"info"' /></span>No flight found matching that number and date.</p>
+            </div>
+        }
+    }
+
+        <div class="mt-3 d-flex flex-wrap align-items-center gap-2">
+            <span class="small text-muted">Try a sample:</span>
+            @foreach (var f in new[] { "AF101", "AF102", "AF111" })
+            {
+                <button type="button" class="chip-btn" onclick="document.getElementById('FlightNumber').value='@f';document.getElementById('TravelDate').value='@DateTime.Today.AddDays(7).ToString("yyyy-MM-dd")';">@f</button>
+            }
+        </div>
+    </div>
+
+    <div class="row g-4 mt-4">
+        <div class="col-md-4"><div class="perk-card"><div class="perk-icon"><partial name="_Icon" model='"clock"' /></div><h5>Live schedule</h5><p class="text-muted mb-0">Departure, arrival and total duration for any AeroFlow flight on your travel date.</p></div></div>
+        <div class="col-md-4"><div class="perk-card"><div class="perk-icon"><partial name="_Icon" model='"seat"' /></div><h5>Seats &amp; fares</h5><p class="text-muted mb-0">See remaining seats and fares by cabin before you decide to block or buy.</p></div></div>
+        <div class="col-md-4"><div class="perk-card"><div class="perk-icon"><partial name="_Icon" model='"refresh"' /></div><h5>Clear cancellation terms</h5><p class="text-muted mb-0">Refund and change rules shown upfront, never buried in fine print.</p></div></div>
+    </div>
+
+    <div class="row g-4 align-items-stretch mt-4">
+        <div class="col-lg-6">
+            <div class="feature-photo" style="background-image:url('/images/flightbook/onboard-comfort.jpeg')">
+                <div class="feature-photo-text"><h4>Onboard comfort</h4><p class="mb-0">Spacious seating, fresh meals and fast Wi-Fi on every long-haul route.</p></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="row g-3">
+                <div class="col-6"><div class="mini-tile"><span class="mini-ic"><partial name="_Icon" model='"luggage"' /></span><h6>Baggage</h6><p>Up to 23 kg checked and 7 kg cabin, depending on fare.</p></div></div>
+                <div class="col-6"><div class="mini-tile"><span class="mini-ic"><partial name="_Icon" model='"utensils"' /></span><h6>Meals</h6><p>Complimentary dining on flights over 3 hours.</p></div></div>
+                <div class="col-6"><div class="mini-tile"><span class="mini-ic"><partial name="_Icon" model='"wifi"' /></span><h6>Wi-Fi</h6><p>Stay connected with inflight internet on select aircraft.</p></div></div>
+                <div class="col-6"><div class="mini-tile"><span class="mini-ic"><partial name="_Icon" model='"plane"' /></span><h6>Modern fleet</h6><p>45 aircraft, quiet cabins and efficient engines.</p></div></div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-5 mb-3">Popular routes</h4>
+    <div class="row g-3">
+        @foreach (var r in  new[] { ("london.jpg","London","DXB → LHR"), ("dubai.jpg","Dubai","LHE → DXB") })
+        {
+            <div class="col-6 col-lg-3">
+                <div class="route-tile" style="background-image:url('/images/destinations/@r.Item1')">
+                    <div><strong>@r.Item2</strong><small>@r.Item3</small></div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,147 @@
+@model ReservationViewModel
+@{
+    ViewData["Title"] = "Reservation";
+}
+
+<section class="container py-5" style="max-width: 820px;">
+    <h2 class="mb-1">Complete Your Reservation</h2>
+    <p class="text-muted mb-4">Choose how you'd like to secure this fare.</p>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
+    @if (Model.Flight.Segments.Any())
+    {
+        <div class="alert alert-secondary small">
+            <strong>Payments in AeroFlow are simulated.</strong> No real money is ever charged and no real card network is contacted.
+        </div>
+
+        @foreach (var f in new[] { Model.Flight, Model.ReturnFlight }.Where(x => x != null))
+        {
+            var first = f!.Segments.First(); var last = f.Segments.Last();
+            <div class="summary-card mb-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div>
+                        <div class="fw-semibold">@first.FromIata &rarr; @last.ToIata @(f.IsDirect ? "" : $"(via {string.Join(", ", f.Segments.Take(f.Segments.Count - 1).Select(x => x.ToIata))})")</div>
+                        <div class="text-muted small">@first.Departure.ToString("ddd, dd MMM yyyy · HH:mm") (@first.DepartureZone) — @last.Arrival.ToString("ddd dd MMM HH:mm") (@last.ArrivalZone) · @AeroFlow.Infrastructure.DurationFormat.Format(f.Duration)</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-semibold">@Model.TravelClass Class</div>
+                        <div class="text-muted small">Flight @string.Join(" + ", f.Segments.Select(x => x.FlightNumber))</div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="summary-card mb-4">
+            <div class="d-flex justify-content-between"><span>Total for @(Model.Adults + Model.Children + Model.Seniors) passenger(s) (@Model.PriceTier fare)</span><strong>$@Model.TotalPrice.ToString("N2")</strong></div>
+            <div class="text-muted small mt-1">Cabin preference: @(Model.SmokingPreference == "Smoking" ? "Smoking" : "Non-smoking") · Cancellation: @Model.CancellationPolicy</div>
+        </div>
+
+        <form asp-controller="Booking" asp-action="Confirm" method="post">
+            <input type="hidden" asp-for="OnwardKey" />
+            <input type="hidden" asp-for="ReturnKey" />
+            <input type="hidden" asp-for="TravelClass" />
+            <input type="hidden" asp-for="Adults" />
+            <input type="hidden" asp-for="Children" />
+            <input type="hidden" asp-for="Seniors" />
+            <input type="hidden" asp-for="SmokingPreference" />
+
+            <h6 class="mb-3">Passengers</h6>
+            @for (int i = 0; i < Model.Passengers.Count; i++)
+            {
+                <div class="row g-3 mb-3">
+                    <input type="hidden" asp-for="Passengers[i].Type" />
+                    <div class="col-md-5">
+                        <label class="form-label">@Model.Passengers[i].Type @(i + 1) — first name</label>
+                        <input class="form-control" asp-for="Passengers[i].FirstName" required />
+                        <span asp-validation-for="Passengers[i].FirstName" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Last name</label>
+                        <input class="form-control" asp-for="Passengers[i].LastName" required />
+                        <span asp-validation-for="Passengers[i].LastName" class="invalid-feedback d-block"></span>
+                    </div>
+                </div>
+            }
+
+            @if (Model.SeatMaps.Any())
+            {
+                <link rel="stylesheet" href="~/css/seatmap.css" asp-append-version="true" />
+                <div class="mb-4" id="seatPicker">
+                    <h6 class="mb-1">Choose your seats <span class="text-muted small">(optional)</span></h6>
+                    <p class="text-muted small">Select a passenger, then click a free seat in your <strong>@Model.TravelClass</strong> cabin. Taken seats show an X. Skip this and we will seat your party together automatically.</p>
+                    <div class="sp-tabs">
+                        @for (int m = 0; m < Model.SeatMaps.Count; m++)
+                        {
+                            <button type="button" class="sp-tab @(m == 0 ? "active" : "")" data-schedule="@Model.SeatMaps[m].ScheduleId">@Model.SeatMaps[m].FlightNumber · @Model.SeatMaps[m].Route</button>
+                        }
+                    </div>
+                    <div class="sp-chips">
+                        @for (int i = 0; i < Model.Passengers.Count; i++) { <button type="button" class="sp-chip"><span class="sp-n">@(i + 1)</span>Passenger @(i + 1)</button> }
+                    </div>
+                    @for (int m = 0; m < Model.SeatMaps.Count; m++)
+                    {
+                        <div class="sp-panel @(m == 0 ? "active" : "")" data-schedule="@Model.SeatMaps[m].ScheduleId" style="@(m == 0 ? "" : "display:none")">
+                            <partial name="_SeatMap" model="Model.SeatMaps[m]" view-data='new ViewDataDictionary(ViewData) { { "Mode", "pick" } }' />
+                        </div>
+                    }
+                    <div class="sp-summary"></div>
+                    <div id="seatPickInputs"></div>
+                </div>
+            }
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="reservation-option @(Model.CanBlock ? "" : "opacity-50")">
+                        <input type="radio" name="Mode" value="block" class="form-check-input" @(Model.CanBlock ? "" : "disabled") @(Model.CanBlock && Model.Mode == "block" ? "checked" : "")>
+                        <div class="reservation-option-body">
+                            <h6 class="d-flex align-items-center gap-2"><span class="inline-ic"><partial name="_Icon" model='"lock"' /></span>Block Ticket (free)</h6>
+                            @if (Model.CanBlock)
+                            {
+                                <p class="text-muted small mb-0">Hold these seats at no cost. Confirm with payment before @Model.BlockExpiresLocal?.ToString("dd MMM yyyy HH:mm") UTC (14 days before departure) or the block is released. A reminder email is sent three weeks before departure.</p>
+                            }
+                            else
+                            {
+                                <p class="text-danger small mb-0">@Model.BlockMessage</p>
+                            }
+                        </div>
+                    </label>
+                </div>
+                <div class="col-md-6">
+                    <label class="reservation-option">
+                        <input type="radio" name="Mode" value="purchase" class="form-check-input" @(Model.CanBlock && Model.Mode == "block" ? "" : "checked")>
+                        <div class="reservation-option-body">
+                            <h6 class="d-flex align-items-center gap-2"><span class="inline-ic"><partial name="_Icon" model='"card"' /></span>Purchase Ticket</h6>
+                            <p class="text-muted small mb-0">Pay now with your preferred card @(string.IsNullOrEmpty(Model.CardLast4) ? "(none saved — add one in your profile)" : "•••• " + Model.CardLast4) and receive a confirmation number instantly. Simulated payment.</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6>Cancellation rules</h6>
+                <table class="table staff-table">
+                    <thead><tr><th>Applicable date range</th><th>Refundable percentage</th></tr></thead>
+                    <tbody>@foreach (var r in Model.RefundRules) { <tr><td>@r.Range</td><td>@r.Percent%</td></tr> }</tbody>
+                </table>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-brand flex-grow-1">Continue</button>
+                <a class="btn btn-outline-navy" asp-controller="Home" asp-action="Index">Exit</a>
+            </div>
+        </form>
+    }
+    else
+    {
+        <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Back to search</a>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/seatmap.js" asp-append-version="true"></script>
+}

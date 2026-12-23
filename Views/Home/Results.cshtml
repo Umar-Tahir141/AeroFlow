@@ -1,0 +1,104 @@
+@model FlightResultsViewModel
+@{
+    ViewData["Title"] = "Flight Results";
+    var s = Model.Search;
+    bool round = Model.ReturnFlights != null;
+}
+
+<section class="results-header">
+    <div class="container">
+        <h4 class="mb-1">
+            @Model.OriginLabel <span class="route-arrow">→</span> @Model.DestinationLabel
+            @if (round) { <span class="route-arrow">→</span> @Model.OriginLabel }
+        </h4>
+        <p class="text-muted mb-0">
+            @s.DepartureDate?.ToString("ddd, dd MMM yyyy")@(s.DepartureDateTo.HasValue ? " – " + s.DepartureDateTo.Value.ToString("ddd, dd MMM yyyy") : "")
+            @if (s.ReturnDate.HasValue) { <text> &mdash; @s.ReturnDate.Value.ToString("ddd, dd MMM yyyy")@(s.ReturnDateTo.HasValue ? " – " + s.ReturnDateTo.Value.ToString("ddd, dd MMM yyyy") : "")</text> }
+            · @s.TotalPassengers passenger(s) (@s.Adults adult, @s.Children child, @s.Seniors senior) · @s.TravelClass · @(s.SmokingPreference == "Smoking" ? "Smoking" : "Non-smoking")
+        </p>
+        <p class="small text-muted mb-0">All times are airport-local. Prices are the total for your whole party.</p>
+    </div>
+</section>
+
+<div class="container py-4">
+    @if (Model.HasError)
+    {
+        <div class="alert alert-danger state-box" role="alert">
+            <strong>We couldn't search for flights.</strong>
+            <p class="mb-0">@Model.ErrorMessage</p>
+            <a class="btn btn-outline-navy btn-sm mt-3" asp-controller="Home" asp-action="Index">Try another search</a>
+        </div>
+    }
+    else
+    {
+        @foreach (var n in Model.Notices) { <div class="alert alert-info">@n</div> }
+
+        <form method="get" asp-controller="Booking" asp-action="Reservation" id="selectionForm">
+            <input type="hidden" name="travelClass" value="@s.TravelClass" />
+            <input type="hidden" name="adults" value="@s.Adults" />
+            <input type="hidden" name="children" value="@s.Children" />
+            <input type="hidden" name="seniors" value="@s.Seniors" />
+            <input type="hidden" name="smokingPreference" value="@s.SmokingPreference" />
+
+            <h6 class="section-label">Onward flights</h6>
+            @if (Model.OnwardFlights.Any())
+            {
+                <div class="flight-list mb-4" data-paginate="5">
+                    @foreach (var flight in Model.OnwardFlights)
+                    {
+                        <div class="flight-item"><partial name="_FlightCard" model="flight" view-data='new ViewDataDictionary(ViewData) { { "SelectName", "onward" } }' /></div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="state-box text-center py-5">
+                    <p class="mb-2"><span class="state-icon"><partial name="_Icon" model='"info"' /></span>No onward flights with enough seats were found for this route and date(s).</p>
+                    <a class="btn btn-outline-navy btn-sm" asp-controller="Home" asp-action="Index">Modify search</a>
+                </div>
+            }
+
+            @if (round)
+            {
+                <h6 class="section-label">Return flights</h6>
+                @if (Model.ReturnFlights!.Any())
+                {
+                    <div class="flight-list mb-4" data-paginate="5">
+                        @foreach (var flight in Model.ReturnFlights!)
+                        {
+                            <div class="flight-item"><partial name="_FlightCard" model="flight" view-data='new ViewDataDictionary(ViewData) { { "SelectName", "returnKey" } }' /></div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="state-box text-center py-5"><p class="mb-0"><span class="state-icon"><partial name="_Icon" model='"info"' /></span>No return flights found for the selected date(s).</p></div>
+                }
+            }
+
+            @if (Model.OnwardFlights.Any() && (!round || Model.ReturnFlights!.Any()))
+            {
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                    <small class="text-muted">@(round ? "Choose one onward and one return flight." : "Choose one flight.") Guests must sign in to block or buy.</small>
+                    <button type="submit" class="btn btn-brand" id="continueBtn">Continue to reservation</button>
+                </div>
+            }
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/flight-pagination.js" asp-append-version="true"></script>
+    <script>
+        // Require one onward (and one return for round trips) before continuing.
+        document.getElementById('selectionForm')?.addEventListener('submit', function (e) {
+            var needReturn = @(round ? "true" : "false");
+            var onward = this.querySelector('input[name="onward"]:checked');
+            var ret = this.querySelector('input[name="returnKey"]:checked');
+            if (!onward || (needReturn && !ret)) {
+                e.preventDefault();
+                alert(needReturn ? 'Please select one onward flight and one return flight.' : 'Please select a flight.');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,80 @@
+@model StaffRoutesVm
+@{
+    ViewData["Title"] = "Airports & Routes";
+    Layout = "_StaffLayout";
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="panel-title mb-0">Airports</h6>
+                @if (Model.IsAdmin) { <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#addAirportModal">+ Add Airport</button> }
+            </div>
+            <table class="table staff-table" data-page-size="8">
+                <thead><tr><th>IATA</th><th>City</th><th>Airport Name</th><th>Time zone</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var a in Model.Airports)
+                {
+                    <tr>
+                        <td>@a.Iata</td><td>@a.City</td><td>@a.Name</td><td>@a.Tz</td>
+                        <td>@if (Model.IsAdmin) {
+                            <form asp-action="SetAirportActive" method="post" class="d-inline"><input type="hidden" name="id" value="@a.Id" /><input type="hidden" name="active" value="@((!a.Active).ToString().ToLower())" />
+                            <button class="btn btn-sm btn-outline-navy">@(a.Active ? "Deactivate" : "Activate")</button></form> }</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="panel-title mb-0">Active Routes</h6>
+                @if (Model.IsAdmin) { <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#addRouteModal">+ Add Route</button> }
+            </div>
+            <table class="table staff-table" data-page-size="8">
+                <thead><tr><th>Route</th><th>Distance</th><th>Status</th></tr></thead>
+                <tbody>@foreach (var r in Model.Routes) { <tr><td>@r.Route</td><td>@r.Km.ToString("N0") km</td><td><span class="status-pill @(r.Active ? "status-confirmed" : "status-cancelled")">@(r.Active ? "Active" : "Inactive")</span></td></tr> }</tbody>
+            </table>
+        </div>
+        @if (Model.IsAdmin)
+        {
+        <div class="panel-card">
+            <h6 class="panel-title">Add City</h6>
+            <form asp-action="AddCity" method="post" class="row g-2">
+                <div class="col-6"><input class="form-control" name="name" placeholder="Name" required /></div>
+                <div class="col-6"><input class="form-control" name="country" placeholder="Country" required /></div>
+                <div class="col-6"><input class="form-control" name="region" placeholder="Region (optional)" /></div>
+                <div class="col-3"><input class="form-control" name="latitude" type="number" step="any" placeholder="Lat" required /></div>
+                <div class="col-3"><input class="form-control" name="longitude" type="number" step="any" placeholder="Lon" required /></div>
+                <div class="col-12"><button class="btn btn-outline-navy btn-sm w-100">Add City</button></div>
+            </form>
+        </div>
+        }
+    </div>
+</div>
+
+@if (Model.IsAdmin)
+{
+<div class="modal fade" id="addAirportModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" asp-action="AddAirport" method="post">
+    <div class="modal-header"><h5 class="modal-title">Add Airport</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body row g-3">
+        <div class="col-4"><label class="form-label">IATA</label><input class="form-control" name="iata" maxlength="3" required /></div>
+        <div class="col-8"><label class="form-label">Name</label><input class="form-control" name="name" required /></div>
+        <div class="col-12"><label class="form-label">City</label><select class="form-select" name="cityId">@foreach (var c in Model.Cities) { <option value="@c.Id">@c.Text</option> }</select></div>
+        <div class="col-4"><label class="form-label">Latitude</label><input class="form-control" name="latitude" type="number" step="any" required /></div>
+        <div class="col-4"><label class="form-label">Longitude</label><input class="form-control" name="longitude" type="number" step="any" required /></div>
+        <div class="col-4"><label class="form-label">Time zone (IANA)</label><input class="form-control" name="timeZoneId" placeholder="Asia/Karachi" required /></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button><button class="btn btn-brand">Save</button></div>
+</form></div></div>
+<div class="modal fade" id="addRouteModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" asp-action="AddRoute" method="post">
+    <div class="modal-header"><h5 class="modal-title">Add Route</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body row g-3">
+        <div class="col-6"><label class="form-label">Origin</label><select class="form-select" name="originId">@foreach (var c in Model.AirportChoices) { <option value="@c.Id">@c.Text</option> }</select></div>
+        <div class="col-6"><label class="form-label">Destination</label><select class="form-select" name="destId">@foreach (var c in Model.AirportChoices) { <option value="@c.Id">@c.Text</option> }</select></div>
+        <p class="text-muted small mb-0">Distance is calculated from the airport coordinates.</p>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button><button class="btn btn-brand">Save</button></div>
+</form></div></div>
+}

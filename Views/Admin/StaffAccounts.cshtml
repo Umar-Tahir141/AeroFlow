@@ -1,0 +1,77 @@
+@model StaffAccountsVm
+@{
+    ViewData["Title"] = "Staff Accounts";
+    Layout = "_StaffLayout";
+}
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="panel-title mb-0">Clerk &amp; administrator accounts</h6>
+        <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#createStaffModal">+ New clerk</button>
+    </div>
+    <p class="text-muted small">Staff sign in at <code>/Account/StaffLogin</code> and never need an email code. Deactivated accounts cannot sign in. Administrator accounts are read-only here.</p>
+    <table class="table staff-table" data-page-size="8">
+        <thead><tr><th>Name</th><th>User ID</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Rows)
+        {
+            <tr>
+                <td>@r.FirstName @r.LastName</td><td>@r.UserName</td><td>@r.Email</td><td>@r.Phone</td><td>@r.Role</td>
+                <td><span class="status-pill @(r.Active ? "status-confirmed" : "status-cancelled")">@(r.Active ? "Active" : "Deactivated")</span></td>
+                <td class="text-nowrap">
+                    @if (r.Role == "Clerk")
+                    {
+                        <button class="btn btn-sm btn-outline-navy edit-staff" data-bs-toggle="modal" data-bs-target="#editStaffModal"
+                                data-id="@r.Id" data-user="@r.UserName" data-email="@r.Email" data-first="@r.FirstName" data-last="@r.LastName" data-phone="@r.Phone" data-address="@r.Address">Edit</button>
+                        <form asp-action="SetStaffActive" method="post" class="d-inline" onsubmit="return confirm('@(r.Active ? "Deactivate" : "Reactivate") @r.UserName?');">
+                            <input type="hidden" name="id" value="@r.Id" /><input type="hidden" name="active" value="@((!r.Active).ToString().ToLower())" />
+                            <button class="btn btn-sm @(r.Active ? "btn-outline-danger" : "btn-outline-navy")">@(r.Active ? "Deactivate" : "Reactivate")</button>
+                        </form>
+                    }
+                    else { <span class="text-muted small">@(r.IsProtected ? "demo admin" : "admin")</span> }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal fade" id="createStaffModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" asp-action="CreateStaff" method="post">
+    <div class="modal-header"><h5 class="modal-title">New clerk account</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body row g-3">
+        <div class="col-6"><label class="form-label">First name</label><input class="form-control" name="firstName" required /></div>
+        <div class="col-6"><label class="form-label">Last name</label><input class="form-control" name="lastName" required /></div>
+        <div class="col-6"><label class="form-label">User ID</label><input class="form-control" name="userName" required /></div>
+        <div class="col-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required /></div>
+        <div class="col-6"><label class="form-label">Phone</label><input class="form-control" name="phone" /></div>
+        <div class="col-6"><label class="form-label">Address</label><input class="form-control" name="address" /></div>
+        <div class="col-12"><label class="form-label">Initial password</label><input class="form-control" type="password" name="password" required minlength="8" /><div class="form-text">At least 8 characters with an uppercase letter, a lowercase letter and a digit.</div></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button><button class="btn btn-brand">Create</button></div>
+</form></div></div>
+
+<div class="modal fade" id="editStaffModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" asp-action="EditStaff" method="post">
+    <input type="hidden" name="id" id="esId" />
+    <div class="modal-header"><h5 class="modal-title">Edit clerk — <span id="esUser"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body row g-3">
+        <div class="col-6"><label class="form-label">First name</label><input class="form-control" name="firstName" id="esFirst" required /></div>
+        <div class="col-6"><label class="form-label">Last name</label><input class="form-control" name="lastName" id="esLast" required /></div>
+        <div class="col-12"><label class="form-label">Email</label><input class="form-control" type="email" name="email" id="esEmail" required /></div>
+        <div class="col-6"><label class="form-label">Phone</label><input class="form-control" name="phone" id="esPhone" /></div>
+        <div class="col-6"><label class="form-label">Address</label><input class="form-control" name="address" id="esAddress" /></div>
+        <div class="col-12"><label class="form-label">New password (leave blank to keep)</label><input class="form-control" type="password" name="newPassword" /></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button><button class="btn btn-brand">Save</button></div>
+</form></div></div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.edit-staff').forEach(function (b) {
+            b.addEventListener('click', function () {
+                document.getElementById('esId').value = b.dataset.id; document.getElementById('esUser').textContent = b.dataset.user;
+                document.getElementById('esFirst').value = b.dataset.first; document.getElementById('esLast').value = b.dataset.last;
+                document.getElementById('esEmail').value = b.dataset.email; document.getElementById('esPhone').value = b.dataset.phone;
+                document.getElementById('esAddress').value = b.dataset.address;
+            });
+        });
+    </script>
+}

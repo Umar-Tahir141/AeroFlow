@@ -1,0 +1,37 @@
+@model BookingSeatsViewModel
+@{
+    ViewData["Title"] = "Seat map";
+    Layout = Model.IsStaff ? "_StaffLayout" : "_CustomerLayout";
+}
+<link rel="stylesheet" href="~/css/seatmap.css" asp-append-version="true" />
+
+@if (TempData["SeatMessage"] != null) { <div class="alert alert-success">@TempData["SeatMessage"]</div> }
+@if (TempData["SeatError"] != null) { <div class="alert alert-danger">@TempData["SeatError"]</div> }
+
+<p class="text-muted">Booking <strong>@Model.Reference</strong> · @Model.TravelClass class · @Model.Status. Choose a passenger, then click a free seat in the <strong>@Model.TravelClass</strong> cabin to move them. Green seats are already assigned to this booking.</p>
+
+@foreach (var panel in Model.Panels)
+{
+    <div class="panel-card mb-4">
+        <h6 class="panel-title">@panel.Title</h6>
+        <form asp-controller="Seats" asp-action="Change" method="post" class="seat-change-form">
+            <input type="hidden" name="bookingRef" value="@Model.Reference" />
+            <input type="hidden" name="segmentId" value="@panel.SegmentId" />
+            <input type="hidden" name="passengerId" value="" />
+            <input type="hidden" name="seatId" value="" />
+            <div class="sp-chips">
+                @{ int pn = 0; }
+                @foreach (var p in panel.Pax)
+                {
+                    pn++;
+                    <button type="button" class="sp-chip" data-pax="@p.PassengerId" data-name="@p.Name" data-seat="@p.SeatId"><span class="sp-n">@pn</span>@p.Name <span class="sp-seat">@p.SeatLabel</span></button>
+                }
+            </div>
+            <partial name="_SeatMap" model="panel.Map" view-data='new ViewDataDictionary(ViewData) { { "Mode", "change" } }' />
+        </form>
+    </div>
+}
+
+<a class="btn btn-outline-navy btn-sm" href="@(Model.IsStaff ? Url.Action("ReservationDetail", "Staff", new { bookingRef = Model.Reference }) : Url.Action("BookingDetails", "Customer", new { bookingRef = Model.Reference }))">&larr; Back to booking</a>
+
+@section Scripts { <script src="~/js/seatmap.js" asp-append-version="true"></script> }

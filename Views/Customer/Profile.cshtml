@@ -1,0 +1,89 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "_CustomerLayout";
+}
+
+@if (TempData["ProfileSaved"] != null)
+{
+    <div class="alert alert-success">@TempData["ProfileSaved"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="skymiles-card">
+            <div class="skymiles-label">Sky Miles Balance</div>
+            <div class="skymiles-value">@Model.SkyMiles.ToString("N0")</div>
+            <div class="skymiles-tier">@Model.MembershipTier Member</div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="panel-title mb-0">Personal Details</h6>
+                <!-- Unlocks the fields; Save posts to Customer/Profile and persists to the database -->
+                <button type="button" class="btn btn-outline-navy btn-sm" id="editProfileBtn">Edit Details</button>
+            </div>
+            <form asp-controller="Customer" asp-action="Profile" method="post" novalidate id="profileForm">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary"></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">User ID</label><input class="form-control" value="@Model.UserName" readonly /></div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="Email">Email</label>
+                        <input class="form-control profile-field" asp-for="Email"  readonly />
+                        <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="FirstName">First name</label>
+                        <input class="form-control profile-field" asp-for="FirstName"  readonly />
+                        <span asp-validation-for="FirstName" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="LastName">Last name</label>
+                        <input class="form-control profile-field" asp-for="LastName"  readonly />
+                        <span asp-validation-for="LastName" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" asp-for="Phone">Phone</label>
+                        <input class="form-control profile-field" asp-for="Phone"  readonly />
+                        <span asp-validation-for="Phone" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" asp-for="Age">Age</label>
+                        <input class="form-control profile-field" asp-for="Age" type="number" readonly />
+                        <span asp-validation-for="Age" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" asp-for="Sex">Sex</label>
+                        <select class="form-select profile-field" asp-for="Sex" disabled><option>Female</option><option>Male</option><option>Other</option></select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" asp-for="Address">Address</label>
+                        <input class="form-control profile-field" asp-for="Address"  readonly />
+                        <span asp-validation-for="Address" class="invalid-feedback d-block"></span>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" asp-for="NewCardNumber">Preferred credit card</label>
+                        <div class="text-muted small mb-1">Saved card: @(string.IsNullOrEmpty(Model.CardLast4) ? "none" : "•••• " + Model.CardLast4) (encrypted; CVV is never stored)</div>
+                        <input class="form-control profile-field js-card" asp-for="NewCardNumber" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off" readonly />
+                        <span asp-validation-for="NewCardNumber" class="text-danger small d-block"></span>
+                    </div>
+                </div>
+                                <button type="submit" class="btn btn-brand mt-4 d-none" id="saveProfileBtn">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/card-input.js" asp-append-version="true"></script>
+    <script>
+        // Flip profile fields from read-only to editable.
+        document.getElementById('editProfileBtn').addEventListener('click', function () {
+            document.querySelectorAll('.profile-field').forEach(function (f) { f.readOnly = false; f.disabled = false; });
+            document.getElementById('saveProfileBtn').classList.remove('d-none');
+            this.classList.add('d-none');
+        });
+    </script>
+}

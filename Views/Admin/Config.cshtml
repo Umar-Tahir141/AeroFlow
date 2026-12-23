@@ -1,0 +1,85 @@
+@model AdminConfigVm
+@{
+    ViewData["Title"] = "Policies & System Settings";
+    Layout = "_StaffLayout";
+    var st = Model.Settings;
+}
+<div class="row g-4">
+    <!-- cancellation policy -->
+    <div class="col-xl-6">
+        <div class="panel-card h-100">
+            <h6 class="panel-title">Cancellation policy</h6>
+            <p class="text-muted small">When a customer cancels a confirmed ticket, the first rule whose “days before departure” is met decides the refund. Keep a rule for <strong>0</strong> days.</p>
+            <form asp-controller="Admin" asp-action="SaveRefundRules" method="post">
+                <table class="table staff-table" id="ruleTable">
+                    <thead><tr><th>At least … days before departure</th><th>Refund %</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.RefundRules)
+                    {
+                        <tr><td><input class="form-control form-control-sm" type="number" min="0" max="365" name="minDays" value="@r.MinDaysBeforeDeparture" required /></td>
+                            <td><input class="form-control form-control-sm" type="number" min="0" max="100" name="percent" value="@r.RefundPercent" required /></td>
+                            <td><button type="button" class="btn btn-sm btn-outline-danger row-del">✕</button></td></tr>
+                    }
+                    </tbody>
+                </table>
+                <button type="button" class="btn btn-outline-navy btn-sm" id="addRule">+ Add rule</button>
+                <button class="btn btn-brand btn-sm">Save cancellation policy</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- pricing tiers -->
+    <div class="col-xl-6">
+        <div class="panel-card h-100">
+            <h6 class="panel-title">Flexible pricing tiers</h6>
+            <p class="text-muted small">Fare multiplier by how early the ticket is bought. Base fares per flight are edited under <a asp-controller="Staff" asp-action="Pricing">Pricing</a>.</p>
+            <form asp-controller="Admin" asp-action="SaveTiers" method="post">
+                <table class="table staff-table" id="tierTable">
+                    <thead><tr><th>At least … days before</th><th>Multiplier</th><th>Label</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var t in Model.Tiers)
+                    {
+                        <tr><td><input class="form-control form-control-sm" type="number" min="0" max="365" name="tierDays" value="@t.MinDaysBeforeDeparture" required /></td>
+                            <td><input class="form-control form-control-sm" type="number" step="0.01" min="0.3" max="5" name="multiplier" value="@t.Multiplier.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" required /></td>
+                            <td><input class="form-control form-control-sm" name="label" value="@t.Label" required /></td>
+                            <td><button type="button" class="btn btn-sm btn-outline-danger row-del">✕</button></td></tr>
+                    }
+                    </tbody>
+                </table>
+                <button type="button" class="btn btn-outline-navy btn-sm" id="addTier">+ Add tier</button>
+                <button class="btn btn-brand btn-sm">Save pricing tiers</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- system settings -->
+    <div class="col-12">
+        <div class="panel-card">
+            <h6 class="panel-title">System configuration</h6>
+            <form asp-controller="Admin" asp-action="SaveSettings" method="post" class="row g-3">
+                <div class="col-md-3"><label class="form-label">Blocking only if departure is more than (days)</label><input class="form-control" type="number" name="BlockingMinimumDays" value="@st.BlockingMinimumDays" min="1" max="60" /></div>
+                <div class="col-md-3"><label class="form-label">Reminder email (days before departure)</label><input class="form-control" type="number" name="ReminderDaysBeforeDeparture" value="@st.ReminderDaysBeforeDeparture" min="1" max="120" /></div>
+                <div class="col-md-3"><label class="form-label">Furthest bookable date (days ahead)</label><input class="form-control" type="number" name="MaxAdvanceBookingDays" value="@st.MaxAdvanceBookingDays" min="14" max="365" /></div>
+                <div class="col-md-3"><label class="form-label">Minimum layover (minutes)</label><input class="form-control" type="number" name="MinimumLayoverMinutes" value="@st.MinimumLayoverMinutes" min="30" max="720" /></div>
+                <div class="col-md-3"><label class="form-label">Max passengers per booking</label><input class="form-control" type="number" name="MaxPassengersPerBooking" value="@st.MaxPassengersPerBooking" min="1" max="9" /></div>
+                <div class="col-md-3"><label class="form-label">Child fare factor</label><input class="form-control" type="number" step="0.01" name="ChildFareFactor" value="@st.ChildFareFactor.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" /></div>
+                <div class="col-md-3"><label class="form-label">Senior fare factor</label><input class="form-control" type="number" step="0.01" name="SeniorFareFactor" value="@st.SeniorFareFactor.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" /></div>
+                <div class="col-md-3 d-flex align-items-end"><button class="btn btn-brand w-100">Save settings</button></div>
+                <div class="col-12"><p class="text-muted small mb-0">Changes take effect immediately for new searches and bookings. Flights only exist for the next 60 days (schedule horizon), so raising “furthest bookable date” beyond that shows no extra flights.</p></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // add / remove rows in the two editable tables
+        function wire(tableId, addId, html) {
+            var tb = document.querySelector('#' + tableId + ' tbody');
+            document.getElementById(addId).addEventListener('click', function () { tb.insertAdjacentHTML('beforeend', html); });
+            tb.addEventListener('click', function (e) { if (e.target.classList.contains('row-del')) e.target.closest('tr').remove(); });
+        }
+        wire('ruleTable', 'addRule', '<tr><td><input class="form-control form-control-sm" type="number" min="0" max="365" name="minDays" value="0" required /></td><td><input class="form-control form-control-sm" type="number" min="0" max="100" name="percent" value="0" required /></td><td><button type="button" class="btn btn-sm btn-outline-danger row-del">✕</button></td></tr>');
+        wire('tierTable', 'addTier', '<tr><td><input class="form-control form-control-sm" type="number" min="0" max="365" name="tierDays" value="0" required /></td><td><input class="form-control form-control-sm" type="number" step="0.01" min="0.3" max="5" name="multiplier" value="1.00" required /></td><td><input class="form-control form-control-sm" name="label" value="New tier" required /></td><td><button type="button" class="btn btn-sm btn-outline-danger row-del">✕</button></td></tr>');
+    </script>
+}

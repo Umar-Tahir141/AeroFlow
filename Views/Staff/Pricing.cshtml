@@ -1,0 +1,49 @@
+@model StaffPricingVm
+@{
+    ViewData["Title"] = "Pricing & Cancellation Rules";
+    Layout = "_StaffLayout";
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <h6 class="panel-title">Base fares per adult (before flexible pricing)</h6>
+            <table class="table staff-table" data-page-size="10">
+                <thead><tr><th>Flight</th><th>Route</th><th>Club</th><th>Business</th><th>First</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var f in Model.Fares)
+                {
+                    <tr>
+                        <td>@f.FlightNumber</td><td>@f.Route</td>
+                        @if (Model.IsAdmin)
+                        {
+                            <td colspan="4">
+                                <form asp-action="UpdateFare" method="post" class="d-flex gap-2">
+                                    <input type="hidden" name="flightId" value="@f.FlightId" />
+                                    <input class="form-control form-control-sm" name="club" type="number" step="0.01" value="@f.Club.ToString("0.##")" />
+                                    <input class="form-control form-control-sm" name="business" type="number" step="0.01" value="@f.Business.ToString("0.##")" />
+                                    <input class="form-control form-control-sm" name="first" type="number" step="0.01" value="@f.First.ToString("0.##")" />
+                                    <button class="btn btn-sm btn-outline-navy">Save</button>
+                                </form>
+                            </td>
+                        }
+                        else { <td>$@f.Club.ToString("N0")</td><td>$@f.Business.ToString("N0")</td><td>$@f.First.ToString("N0")</td><td></td> }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel-card mb-4">
+            <h6 class="panel-title">Cancellation rules</h6>
+            <table class="table staff-table"><thead><tr><th>Date range</th><th>Refund</th></tr></thead>
+            <tbody>@foreach (var r in Model.Rules) { <tr><td>@r.Range</td><td>@r.Percent%</td></tr> }</tbody></table>
+            <p class="text-muted small mb-0">@if (Model.IsAdmin) { <text>Edit them under <a asp-controller="Admin" asp-action="Config">Policies &amp; Settings</a>.</text> } else { <text>Changed by an administrator.</text> }</p>
+        </div>
+        <div class="panel-card">
+            <h6 class="panel-title">Flexible pricing tiers</h6>
+            <ul class="small mb-2">@foreach (var t in Model.Tiers) { <li>@t</li> }</ul>
+            <p class="text-muted small mb-0">The earlier the purchase, the lower the multiplier.@if (Model.IsAdmin) { <text> <a asp-controller="Admin" asp-action="Config">Edit tiers</a>.</text> }</p>
+        </div>
+    </div>
+</div>

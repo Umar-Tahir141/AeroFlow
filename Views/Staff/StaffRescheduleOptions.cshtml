@@ -1,0 +1,18 @@
+@model RescheduleSearchViewModel
+@{
+    ViewData["Title"] = "Reschedule " + Model.Booking.Trip.BookingRef;
+    Layout = "_StaffLayout";
+    bool round = Model.Booking.IsRoundTrip;
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage)) { <div class="alert alert-warning">@Model.ErrorMessage</div> <a class="btn btn-outline-navy btn-sm" asp-action="ReservationDetail" asp-route-bookingRef="@Model.Booking.Trip.BookingRef">Back</a> }
+else
+{
+    <form asp-action="StaffRescheduleConfirm" method="post" onsubmit="return confirm('Apply this change? A new confirmation number is issued.');">
+        <input type="hidden" name="bookingRef" value="@Model.Booking.Trip.BookingRef" />
+        <h6 class="section-label">Onward flights</h6>
+        <div class="flight-list mb-4">@foreach (var f in Model.OnwardFlights) { <partial name="_FlightCard" model="f" view-data='new ViewDataDictionary(ViewData) { { "SelectName", "onward" } }' /> }</div>
+        @if (round) { <h6 class="section-label">Return flights</h6><div class="flight-list mb-4">@foreach (var f in Model.ReturnFlights!) { <partial name="_FlightCard" model="f" view-data='new ViewDataDictionary(ViewData) { { "SelectName", "returnKey" } }' /> }</div> }
+        <button class="btn btn-brand">Confirm reschedule</button>
+        <a class="btn btn-outline-navy" asp-action="ReservationDetail" asp-route-bookingRef="@Model.Booking.Trip.BookingRef">Exit</a>
+    </form>
+}

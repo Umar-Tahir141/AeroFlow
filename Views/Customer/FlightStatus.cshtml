@@ -1,0 +1,64 @@
+@model FlightStatusViewModel
+@{
+    ViewData["Title"] = "Flight Status";
+    Layout = "_CustomerLayout";
+}
+
+<p class="text-muted mb-4">Look up a trip using its booking, blocking or confirmation number.</p>
+
+<div class="panel-card mb-4">
+    <form asp-controller="Customer" asp-action="FlightStatus" method="post" novalidate>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label" asp-for="ConfirmationNumber">Confirmation / Booking Number</label>
+                <input class="form-control" asp-for="ConfirmationNumber" placeholder="e.g. AF-2291X" />
+                <span asp-validation-for="ConfirmationNumber" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-4 d-grid">
+                <button type="submit" class="btn btn-brand">Check Status</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (Model.Searched)
+{
+    if (Model.Result != null)
+    {
+        var statusClass = Model.Result.Status switch
+        {
+            "Confirmed" => "status-confirmed",
+            "Blocked" => "status-blocked",
+            _ => "status-cancelled"
+        };
+        <div class="trip-card">
+            <div class="trip-card-main">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="status-pill @statusClass">@Model.Result.Status</span>
+                    <span class="text-muted small">@Model.Result.RefLabel: @Model.Result.BookingRef</span>
+                </div>
+                <h5 class="mb-1">@Model.Result.Route</h5>
+                <p class="text-muted mb-0 small">
+                    Flight @Model.Result.FlightNumber · @Model.Result.TravelDate.ToString("ddd, dd MMM yyyy") · @Model.Result.TravelClass Class
+                </p>
+            </div>
+            <div class="trip-card-actions">
+                <a class="btn btn-outline-navy btn-sm w-100"
+                   asp-controller="Customer" asp-action="BookingDetails" asp-route-bookingRef="@Model.Result.BookingRef">
+                    View Full Details
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Empty / not-found state -->
+        <div class="state-box text-center py-5">
+            <p class="mb-0"><span class="state-icon"><partial name="_Icon" model='"info"' /></span>No booking found for that number. Double-check and try again.</p>
+        </div>
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,71 @@
+@model CityResolutionViewModel
+@using AeroFlow.Services
+@{
+    ViewData["Title"] = "Confirm your cities";
+    var s = Model.Search;
+    // Builds a Results link that keeps every search field but overrides one city id.
+    object Link(int? originId, int? destId) => new
+    {
+        origin = s.Origin, destination = s.Destination,
+        originCityId = originId ?? s.OriginCityId, destinationCityId = destId ?? s.DestinationCityId,
+        departureDate = s.DepartureDate?.ToString("yyyy-MM-dd"), departureDateTo = s.DepartureDateTo?.ToString("yyyy-MM-dd"),
+        returnDate = s.ReturnDate?.ToString("yyyy-MM-dd"), returnDateTo = s.ReturnDateTo?.ToString("yyyy-MM-dd"),
+        tripType = s.TripType, adults = s.Adults, children = s.Children, seniors = s.Seniors, travelClass = s.TravelClass,
+        smokingPreference = s.SmokingPreference, sort = s.Sort
+    };
+}
+
+<section class="results-header">
+    <div class="container">
+        <h4 class="mb-1">We need a little more detail</h4>
+        <p class="text-muted mb-0">Some of the places you entered are ambiguous or not directly serviced.</p>
+    </div>
+</section>
+
+<div class="container py-4">
+    @foreach (var side in new[] { ("origin", Model.Origin), ("destination", Model.Destination) })
+    {
+        var r = side.Item2;
+        if (r.Status == ResolutionStatus.Resolved) { continue; }
+        <div class="panel-card mb-4">
+            <h6 class="panel-title">Your @side.Item1: “@r.Query”</h6>
+            @if (r.Status == ResolutionStatus.NotFound)
+            {
+                <p class="mb-2">We could not find a city or airport called “@r.Query”. Check the spelling or pick one from the suggestions in the search box.</p>
+            }
+            else if (r.Status == ResolutionStatus.Ambiguous)
+            {
+                <p class="mb-2">More than one city has this name. Please choose the right one:</p>
+                <div class="list-group">
+                    @foreach (var c in r.Candidates)
+                    {
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                           asp-action="Results" asp-all-route-data="@(ToRoute(side.Item1 == "origin" ? Link(c.Id, null) : Link(null, c.Id)))">
+                            <span>@c.Qualified @(c.Airports.Length > 0 ? $"· airport {c.Airports}" : "")</span>
+                            <span class="badge @(c.IsServiced ? "bg-success" : "bg-secondary")">@(c.IsServiced ? "Serviced" : "Not serviced")</span>
+                        </a>
+                    }
+                </div>
+            }
+            else if (r.Status == ResolutionStatus.Unserviced)
+            {
+                <p class="mb-2"><strong>@r.Candidates[0].Qualified</strong> has no AeroFlow service.</p>
+                @if (r.Nearest != null)
+                {
+                    <p class="mb-2">The nearest serviced city is <strong>@r.Nearest.Qualified</strong>, about <strong>@r.Nearest.DistanceKm?.ToString("N0") km</strong> away.</p>
+                    <a class="btn btn-brand btn-sm" asp-action="Results"
+                       asp-all-route-data="@(ToRoute(side.Item1 == "origin" ? Link(r.Nearest.Id, null) : Link(null, r.Nearest.Id)))">
+                        Search using @r.Nearest.Qualified
+                    </a>
+                }
+            }
+        </div>
+    }
+    <a class="btn btn-outline-navy btn-sm" asp-action="Index">Change search</a>
+</div>
+
+@functions {
+    // Turns the anonymous route object into the dictionary asp-all-route-data expects.
+    static Dictionary<string, string?> ToRoute(object o) =>
+        o.GetType().GetProperties().Where(p => p.GetValue(o) != null).ToDictionary(p => p.Name, p => p.GetValue(o)!.ToString());
+}

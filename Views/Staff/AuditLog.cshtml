@@ -1,0 +1,9 @@
+@model List<AuditRow>
+@{
+    ViewData["Title"] = "Staff Audit Log";
+    Layout = "_StaffLayout";
+}
+<div class="panel-card">
+    <table class="table staff-table" data-page-size="12"><thead><tr><th>Date (UTC)</th><th>Staff</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody>@foreach (var l in Model) { <tr><td>@l.DateUtc.ToString("dd MMM yyyy HH:mm")</td><td>@l.Staff</td><td>@l.Action</td><td class="small">@l.Details</td></tr> }</tbody></table>
+</div>

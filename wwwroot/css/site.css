@@ -1,0 +1,161 @@
+/* ==========================================================================
+   AeroFlow — Base design tokens & shared components
+   Navy blue / bright blue / white / light grey palette, Inter + Manrope type.
+   ========================================================================== */
+
+:root {
+    --af-navy: #0b2545;
+    --af-navy-dark: #081b34;
+    --af-blue: #1e88ff;
+    --af-blue-dark: #0f6fe0;
+    --af-white: #ffffff;
+    --af-grey-50: #f7f9fc;
+    --af-grey-100: #eef1f6;
+    --af-grey-200: #e2e7ef;
+    --af-grey-500: #6b7686;
+    --af-grey-700: #3a4250;
+    --af-success: #1aa877;
+    --af-warning: #e0a106;
+    --af-danger: #d64545;
+    --af-radius: 14px;
+    --af-radius-sm: 8px;
+    --af-shadow: 0 10px 30px rgba(11, 37, 69, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--af-grey-700);
+    background-color: var(--af-white);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Manrope', 'Inter', sans-serif;
+    color: var(--af-navy);
+    font-weight: 700;
+}
+
+a { color: var(--af-blue-dark); text-decoration: none; }
+a:hover { color: var(--af-navy); }
+
+.text-navy { color: var(--af-navy) !important; }
+.text-gradient {
+    background: linear-gradient(90deg, var(--af-navy), var(--af-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ----- Buttons ----- */
+.btn-brand {
+    background-color: var(--af-blue);
+    border-color: var(--af-blue);
+    color: #fff;
+    font-weight: 600;
+    border-radius: var(--af-radius-sm);
+    padding: 0.55rem 1.4rem;
+    transition: background-color .15s ease, transform .1s ease;
+}
+.btn-brand:hover { background-color: var(--af-blue-dark); border-color: var(--af-blue-dark); color: #fff; transform: translateY(-1px); }
+
+.btn-outline-navy {
+    border: 1.5px solid var(--af-navy);
+    color: var(--af-navy);
+    font-weight: 600;
+    border-radius: var(--af-radius-sm);
+    background: transparent;
+}
+.btn-outline-navy:hover { background-color: var(--af-navy); color: #fff; }
+
+.btn-toggle {
+    border: 1.5px solid var(--af-grey-200);
+    color: var(--af-grey-700);
+    font-weight: 600;
+    border-radius: var(--af-radius-sm);
+    padding: 0.4rem 1.1rem;
+}
+.btn-check:checked + .btn-toggle {
+    background-color: var(--af-navy);
+    border-color: var(--af-navy);
+    color: #fff;
+}
+
+.btn-icon {
+    border: 1.5px solid var(--af-grey-200);
+    border-radius: 50%;
+    width: 42px; height: 42px;
+    background: #fff;
+}
+
+/* ----- Navbar ----- */
+.navbar-aeroflow {
+    background-color: var(--af-white);
+    box-shadow: 0 2px 12px rgba(11, 37, 69, 0.06);
+    padding-top: .6rem;
+    padding-bottom: .6rem;
+}
+.brand-logo { height: auto; max-width: 150px; width:100%; }
+.brand-logo-footer { height: auto; filter: brightness(0) invert(1); }
+.brand-logo-auth { height: 40px; }
+.brand-text {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--af-navy);
+    line-height: 1.1;
+}
+.brand-tagline {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 0.68rem;
+    color: var(--af-grey-500);
+}
+.navbar-aeroflow .nav-link {
+    font-weight: 600;
+    color: var(--af-grey-700);
+}
+.navbar-aeroflow .nav-link:hover { color: var(--af-blue); }
+
+/* ----- Footer ----- */
+.aeroflow-footer {
+    background-color: var(--af-navy);
+    color: #cfd9ea;
+    padding: 3rem 0 1.5rem;
+    margin-top: 4rem;
+}
+.aeroflow-footer h6 { color: #fff; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+.aeroflow-footer .footer-links { list-style: none; padding: 0; margin: 0; }
+.aeroflow-footer .footer-links li { margin-bottom: .5rem; }
+.aeroflow-footer .footer-links a { color: #cfd9ea; }
+.aeroflow-footer .footer-links a:hover { color: #fff; }
+.footer-tagline { color: #9fb0c9; font-size: .9rem; }
+.footer-divider { border-color: rgba(255,255,255,.15); margin: 2rem 0 1rem; }
+.footer-copy { color: #8296b3; font-size: .8rem; }
+
+/* ----- Shared status pills ----- */
+.status-pill {
+    display: inline-block;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+}
+.status-confirmed { background: #e1f6ee; color: var(--af-success); }
+.status-blocked { background: #fdf0d8; color: var(--af-warning); }
+.status-cancelled { background: #fbe4e4; color: var(--af-danger); }
+
+/* ----- Generic state box (loading/empty/error) ----- */
+.state-box {
+    background: var(--af-grey-50);
+    border: 1px dashed var(--af-grey-200);
+    border-radius: var(--af-radius);
+}
+
+/* ===== Premium single-colour icons (all layouts) ===== */
+.af-icon { width: 1em; height: 1em; display: block; }
+.stat-icon, .bg-navy-soft.stat-icon, .bg-blue-soft.stat-icon, .bg-amber-soft.stat-icon, .bg-green-soft.stat-icon {
+    color: #1e88ff; background: rgba(30,136,255,.10); border: 1px solid rgba(30,136,255,.18); font-size: 1.4rem;
+}
+.schedule-changed-icon { display: inline-flex; font-size: 1.3rem; color: #1e88ff; }
+.state-icon { display: inline-flex; font-size: 1.25rem; color: #1e88ff; vertical-align: -4px; margin-right: .4rem; }
+.inline-ic { display: inline-flex; font-size: 1.15rem; color: #1e88ff; }

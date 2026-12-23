@@ -1,0 +1,10 @@
+@model StaffHistoryVm
+@{
+    ViewData["Title"] = "Payments & Refunds";
+    Layout = "_StaffLayout";
+}
+<div class="alert alert-secondary small">Every transaction below is <strong>simulated</strong>; no real money moved.</div>
+<div class="panel-card">
+    <table class="table staff-table" data-page-size="10"><thead><tr><th>Date (UTC)</th><th>Type</th><th>Status</th><th>Amount</th><th>Reference</th><th>Booking</th></tr></thead>
+    <tbody>@foreach (var p in Model.Payments) { <tr><td>@p.DateUtc.ToString("dd MMM yyyy HH:mm")</td><td>@p.Type</td><td><span class="status-pill @(p.Status == "Succeeded" ? "status-confirmed" : "status-cancelled")">@p.Status</span></td><td>@(p.IsRefund ? "−" : "")$@p.Amount.ToString("N2")</td><td>@p.Reference</td><td>@p.BookingRef</td></tr> }</tbody></table>
+</div>

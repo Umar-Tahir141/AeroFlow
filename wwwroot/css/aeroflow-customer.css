@@ -1,0 +1,325 @@
+/* ==========================================================================
+   AeroFlow — Customer interface styles
+   ========================================================================== */
+
+/* ----- Hero / search ----- */
+/* ----- Hero: sunset airplane photo background with overlay + glass search card ----- */
+.hero-section {
+    position: relative;
+    padding: 5rem 0;
+    min-height: 620px;
+    display: flex;
+    align-items: center;
+    color: #fff;
+    overflow: hidden;
+}
+/* Photo on its own layer so a brightness filter can be applied to it alone,
+   without washing out the white heading text or the search card above it. */
+.hero-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url('/images/3d-cartoon-airplane-sky_2.png');
+    background-size: cover;
+    background-position: center;
+    filter: brightness(1.3) saturate(1.15) contrast(1.05);
+    z-index: 0;
+}
+/* Light gradient overlay — just enough for text contrast, photo stays bright */
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(6,20,42,.45) 0%, rgba(6,20,42,.22) 55%, rgba(6,20,42,.05) 100%);
+}
+
+.hero-text { position: relative; z-index: 2; }
+
+/* Large, lightweight, widely-tracked "outline" style heading to match the brand mockup */
+.hero-outline-heading {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 300;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    line-height: 1.15;
+    letter-spacing: .04em;
+    color: #fff;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 24px rgba(0,0,0,.35);
+}
+/* Hollow / outline effect on browsers that support text-stroke; falls back to solid white */
+@supports (-webkit-text-stroke: 1px white) {
+    .hero-outline-heading {
+        color: transparent;
+        -webkit-text-stroke: 1.5px #ffffff;
+    }
+}
+.hero-dots { color: var(--af-blue); -webkit-text-stroke: 0; }
+
+.hero-sub { color: #dce5f2; font-size: 1.05rem; margin-bottom: 0; position: relative; z-index: 2; }
+
+/* Dark glassmorphism search card that sits over the photo, as in the reference mockup */
+.search-card-glass {
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: var(--af-radius);
+    box-shadow: var(--af-shadow);
+    padding: 1.75rem;
+    position: relative;
+    z-index: 2;
+}
+.search-card-glass-title {
+    color: #fff;
+    font-size: 1.05rem;
+    margin-bottom: 1.25rem;
+    text-shadow: 0 1px 4px rgba(0,0,0,.35);
+}
+/* Re-theme the shared search form just inside the glass card (form markup/JS is unchanged) */
+.search-card-glass .form-label { color: #fff; font-size: .82rem; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.search-card-glass .form-select,
+.search-card-glass .form-control,
+.search-card-glass .passenger-summary-btn {
+    /* Slightly darker navy tint than the card itself, so fields read as distinct
+       pill shapes against the now much lighter glass card. */
+    background-color: rgba(11, 37, 69, .28);
+    border: 1px solid rgba(255,255,255,.35);
+    color: #fff;
+}
+.search-card-glass .form-select:focus,
+.search-card-glass .form-control:focus {
+    background-color: rgba(11, 37, 69, .38);
+    border-color: var(--af-blue);
+    color: #fff;
+    box-shadow: 0 0 0 .2rem rgba(30,136,255,.3);
+}
+.search-card-glass .form-select option { color: #1a1a1a; }
+.search-card-glass .btn-toggle { border-color: rgba(255,255,255,.4); color: #fff; }
+.search-card-glass .btn-check:checked + .btn-toggle { background-color: var(--af-blue); border-color: var(--af-blue); }
+.search-card-glass .btn-icon { background: rgba(11, 37, 69, .28); border-color: rgba(255,255,255,.35); color: #fff; }
+.search-card-glass .text-muted { color: #e4ebf5 !important; }
+
+/* Form card still used as-is (white) on the Results page header */
+.search-card {
+    background: #fff;
+    border-radius: var(--af-radius);
+    box-shadow: var(--af-shadow);
+    padding: 1.75rem;
+    position: relative;
+    z-index: 2;
+}
+.results-header .search-card { margin-top: 0; }
+.results-header { background: var(--af-grey-50); padding: 2rem 0 1rem; border-bottom: 1px solid var(--af-grey-200); }
+.route-arrow { color: var(--af-blue); font-weight: 700; }
+
+.trip-type-toggle { display: inline-flex; gap: .5rem; }
+
+/* ----- Search form grid: sized to the card itself, not the page width -----
+   Two fields + optional swap button per row; wraps to one column once the
+   card (not the viewport) runs out of room, so it works the same whether
+   the form sits in a full-width card or the narrower hero glass card. */
+.search-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.search-row-route { grid-template-columns: 1fr auto 1fr; align-items: end; }
+.search-field { min-width: 0; }
+.search-field .form-select,
+.search-field .form-control { width: 100%; }
+
+.search-swap-btn { margin-bottom: .1rem; flex-shrink: 0; }
+
+.btn-search { white-space: nowrap; }
+
+@media (max-width: 420px) {
+    .search-row-route { grid-template-columns: 1fr; }
+    .search-swap-btn { justify-self: center; margin: 0; }
+}
+
+.passenger-dropdown { width: 280px; max-width: 90vw; }
+.stepper { display: flex; align-items: center; gap: .5rem; }
+.stepper-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--af-grey-200); background: #fff;
+    font-weight: 700; line-height: 1;
+}
+.stepper-value { width: 34px; text-align: center; border: none; font-weight: 700; }
+
+.perk-card { padding: 1.5rem; }
+.perk-icon { font-size: 2rem; margin-bottom: .5rem; }
+
+/* ----- Flight cards (search results) ----- */
+.flight-list { display: flex; flex-direction: column; gap: 1rem; }
+.flight-card {
+    background: #fff;
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    transition: box-shadow .15s ease;
+}
+.flight-card:hover { box-shadow: var(--af-shadow); }
+.flight-card-main { flex: 1 1 60%; min-width: 280px; }
+.flight-stop-badge {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    color: var(--af-blue-dark);
+    background: #eaf3ff;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    margin-bottom: .6rem;
+}
+.flight-route { display: flex; align-items: center; gap: 1.25rem; }
+.flight-endpoint { min-width: 70px; }
+.flight-time { font-size: 1.3rem; font-weight: 700; color: var(--af-navy); }
+.flight-code { font-size: .8rem; color: var(--af-grey-500); font-weight: 600; }
+.flight-path { flex: 1; text-align: center; }
+.flight-duration { font-size: .8rem; color: var(--af-grey-500); margin-bottom: .2rem; }
+.flight-line { display: flex; align-items: center; justify-content: center; gap: .3rem; }
+.flight-line .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--af-blue); }
+.flight-line .dot.mid { background: var(--af-grey-500); }
+.flight-line::before, .flight-line::after { content: ""; flex: 1; height: 1px; background: var(--af-grey-200); }
+.flight-number { font-size: .72rem; margin-top: .25rem; }
+.flight-meta { margin-top: .75rem; display: flex; align-items: center; gap: .75rem; }
+
+.badge-seats { font-size: .72rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; }
+.seats-ok { background: #e1f6ee; color: var(--af-success); }
+.seats-low { background: #fdf0d8; color: var(--af-warning); }
+.seats-full { background: #fbe4e4; color: var(--af-danger); }
+
+.flight-card-price { text-align: right; flex: 0 0 180px; }
+.price-label { font-size: .72rem; color: var(--af-grey-500); }
+.price-value { font-size: 1.4rem; font-weight: 800; color: var(--af-navy); }
+.price-sub { font-size: .72rem; color: var(--af-grey-500); margin-bottom: .3rem; }
+.cancellation-toggle { color: var(--af-blue-dark); font-size: .78rem; }
+.cancellation-box {
+    background: var(--af-grey-50);
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius-sm);
+    padding: .75rem 1rem;
+    font-size: .85rem;
+    margin: -.5rem 0 1rem;
+    color: var(--af-grey-700);
+}
+
+/* ----- Connecting flight leg breakdown ----- */
+.leg-details-toggle { color: var(--af-blue-dark); font-size: .78rem; margin-left: auto; }
+.leg-breakdown {
+    background: var(--af-grey-50);
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius-sm);
+    padding: 1rem 1.1rem;
+    margin-top: .75rem;
+}
+.leg-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .4rem 0; }
+.leg-flight-no { font-weight: 700; color: var(--af-navy); font-size: .82rem; min-width: 64px; }
+.leg-route { font-size: .85rem; color: var(--af-grey-700); }
+.leg-arrow { color: var(--af-blue); margin: 0 .25rem; }
+.leg-layover {
+    font-size: .78rem;
+    color: var(--af-warning);
+    padding: .3rem 0 .3rem 1.6rem;
+    border-left: 2px dashed var(--af-grey-200);
+    margin-left: 32px;
+}
+.leg-total {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--af-navy);
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--af-grey-200);
+}
+
+.section-label {
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-size: .78rem;
+    color: var(--af-grey-500);
+    margin: 1.25rem 0 .75rem;
+}
+
+/* ----- Auth pages ----- */
+.auth-section {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--af-grey-50);
+    padding: 3rem 1rem;
+}
+.auth-card {
+    background: #fff;
+    border-radius: var(--af-radius);
+    box-shadow: var(--af-shadow);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+}
+.auth-card-wide { max-width: 560px; }
+.validation-summary.d-none-empty { display: none; }
+
+/* ----- Reservation selection ----- */
+.summary-card {
+    background: var(--af-grey-50);
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.25rem 1.5rem;
+}
+.reservation-option {
+    display: block;
+    border: 1.5px solid var(--af-grey-200);
+    border-radius: var(--af-radius-sm);
+    padding: 1rem;
+    cursor: pointer;
+    position: relative;
+}
+.reservation-option input[type="radio"] { position: absolute; top: 1rem; right: 1rem; }
+.reservation-option:has(input:checked) { border-color: var(--af-blue); background: #f3f8ff; }
+
+/* ----- My Trips ----- */
+.trip-list { display: flex; flex-direction: column; gap: 1rem; }
+.trip-card {
+    background: #fff;
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.trip-card-actions { min-width: 160px; text-align: right; }
+
+/* ----- Profile ----- */
+.skymiles-card {
+    background: linear-gradient(135deg, var(--af-navy), var(--af-blue-dark));
+    color: #fff;
+    border-radius: var(--af-radius);
+    padding: 1.75rem;
+    height: 100%;
+}
+.skymiles-label { font-size: .8rem; color: #c6d3e8; }
+.skymiles-value { font-size: 2.2rem; font-weight: 800; margin: .25rem 0; }
+.skymiles-tier { font-size: .85rem; color: #ffd98a; font-weight: 700; }
+.profile-card {
+    background: #fff;
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.75rem;
+}
+
+/* ----- Responsive tweaks ----- */
+@media (max-width: 991px) {
+    .flight-card-price { text-align: left; flex: 1 1 100%; }
+    .hero-text h1 { font-size: 2rem; }
+}

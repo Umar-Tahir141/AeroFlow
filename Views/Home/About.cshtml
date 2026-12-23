@@ -1,0 +1,149 @@
+@{
+    ViewData["Title"] = "About Us";
+}
+
+<section class="page-hero page-hero-img" style="--hero-img:url('/images/about/about-hero-jet.jpeg')">
+    <div class="container position-relative">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="hero-eyebrow"><span class="dot"></span> Our story</span>
+                <h1 class="display-5 fw-bold">Flying, <span class="hero-accent">reimagined</span> around you.</h1>
+                <p class="hero-sub-light mt-3">AeroFlow turns every step of the journey, from search to landing, into something clear, calm and effortless.</p>
+                <div class="d-flex gap-2 flex-wrap mt-4">
+                    <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Book a flight</a>
+                    <a class="btn btn-hero-ghost" asp-controller="Home" asp-action="Contact">Talk to us</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-glass">
+                    <div class="hero-glass-row"><span class="hero-glass-ic"><partial name="_Icon" model='"globe"' /></span><div><strong>120+ destinations</strong><small>Across 6 continents</small></div></div>
+                    <div class="hero-glass-row"><span class="hero-glass-ic"><partial name="_Icon" model='"clock"' /></span><div><strong>98% on-time</strong><small>Reliable schedules</small></div></div>
+                    <div class="hero-glass-row"><span class="hero-glass-ic"><partial name="_Icon" model='"users"' /></span><div><strong>2.4M travelers</strong><small>Trusted every year</small></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-5 align-items-center mb-5">
+        <div class="col-lg-6">
+            <h3>Who we are</h3>
+            <p class="text-muted">
+                AeroFlow is an airline reservation platform built to make flying feel
+                effortless. From searching a route to blocking a seat and managing a
+                trip afterwards, every screen is designed around clarity — so travelers
+                always know exactly where they stand.
+            </p>
+            <p class="text-muted">
+                This build is a technical assessment project demonstrating a complete
+                airline booking frontend across three audiences: travelers browsing the
+                public site, signed-in customers managing their trips, and staff running
+                day-to-day operations.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <div class="about-stats row g-3 text-center">
+                <div class="col-6">
+                    <div class="about-stat-card">
+                        <div class="about-stat-value">120+</div>
+                        <div class="about-stat-label">Destinations</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="about-stat-card">
+                        <div class="about-stat-value">45</div>
+                        <div class="about-stat-label">Aircraft</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="about-stat-card">
+                        <div class="about-stat-value">2.4M</div>
+                        <div class="about-stat-label">Passengers / yr</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="about-stat-card">
+                        <div class="about-stat-value">98%</div>
+                        <div class="about-stat-label">On-time rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="perk-card">
+                <div class="perk-icon"><partial name="_Icon" model='"compass"' /></div>
+                <h5>Clarity First</h5>
+                <p class="text-muted">Transparent pricing and cancellation terms, shown upfront — never buried in fine print.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="perk-card">
+                <div class="perk-icon"><partial name="_Icon" model='"users"' /></div>
+                <h5>Built for Travelers</h5>
+                <p class="text-muted">Every flow, from search to reschedule, is designed around how people actually travel.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="perk-card">
+                <div class="perk-icon"><partial name="_Icon" model='"shield"' /></div>
+                <h5>Reliable Operations</h5>
+                <p class="text-muted">A dedicated staff console keeps schedules, fares and reservations running smoothly behind the scenes.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Journey timeline -->
+<section class="section-soft py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">Our journey</span>
+            <h2 class="mt-2">Milestones along the way</h2>
+        </div>
+        <div class="row g-4">
+            @foreach (var m in new[] { ("2015","Takeoff","AeroFlow launches with its first three routes."), ("2018","Going global","Network grows past 50 destinations across Asia and Europe."), ("2021","Digital first","Online booking, seat blocking and live flight status go live."), ("2025","Next horizon","120+ destinations and 2.4 million passengers a year.") })
+            {
+                <div class="col-md-6 col-lg-3"><div class="timeline-card"><span class="timeline-year">@m.Item1</span><h6>@m.Item2</h6><p class="text-muted mb-0 small">@m.Item3</p></div></div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Fleet / image split -->
+<section class="container py-5">
+    <div class="row g-5 align-items-center">
+        <div class="col-lg-6 order-lg-2">
+            <div class="split-photo" style="background-image:url('https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?auto=format&fit=crop&w=1000&q=80')"></div>
+        </div>
+        <div class="col-lg-6 order-lg-1">
+            <span class="section-eyebrow">Our fleet</span>
+            <h2 class="mt-2 mb-3">A modern fleet built for comfort and efficiency</h2>
+            <p class="text-muted">Our aircraft are chosen for quiet cabins, lower emissions and passenger comfort on every route.</p>
+            <ul class="check-list">
+                <li><span class="check-ic"><partial name="_Icon" model='"plane"' /></span><div><strong>45 modern aircraft</strong><small>Regularly serviced and upgraded.</small></div></li>
+                <li><span class="check-ic"><partial name="_Icon" model='"wifi"' /></span><div><strong>Connected cabins</strong><small>Wi-Fi and entertainment on select aircraft.</small></div></li>
+                <li><span class="check-ic"><partial name="_Icon" model='"shield"' /></span><div><strong>Safety first</strong><small>Strict maintenance and crew training standards.</small></div></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Team -->
+<section class="section-soft py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">The people</span>
+            <h2 class="mt-2">Meet our leadership</h2>
+        </div>
+        <div class="row g-4">
+            @foreach (var p in new[] { ("Sana Tariq","Head of Operations"), ("Ahmed Raza","Chief Customer Officer"), ("Hira Malik","Director of Network"), ("Omar Farooq","Head of Technology") })
+            {
+                <div class="col-6 col-lg-3"><div class="team-card"><span class="avatar-circle lg">@p.Item1.Substring(0,1)</span><h6 class="mt-3 mb-0">@p.Item1</h6><small class="text-muted">@p.Item2</small></div></div>
+            }
+        </div>
+    </div>
+</section>

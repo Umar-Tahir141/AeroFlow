@@ -1,0 +1,29 @@
+@model StaffReservationsVm
+@{
+    ViewData["Title"] = "Reservations & Blocked Tickets";
+    Layout = "_StaffLayout";
+}
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h6 class="panel-title mb-0">Reservations</h6>
+        <form method="get" class="d-flex gap-2">
+            <input class="form-control form-control-sm" style="min-width:260px" name="q" value="@Model.Q" placeholder="Number, customer name/email, flight no." />
+            <button class="btn btn-sm btn-outline-navy">Search</button>
+        </form>
+    </div>
+    <table class="table staff-table" data-page-size="10">
+        <thead><tr><th>Reference</th><th>Customer</th><th>Flight</th><th>Route</th><th>Date</th><th>Class</th><th>Status</th><th>Amount</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var t in Model.Rows)
+        {
+            var statusClass = t.Status switch { "Confirmed" => "status-confirmed", "Blocked" => "status-blocked", _ => "status-cancelled" };
+            <tr>
+                <td>@t.BookingRef</td><td>@t.CustomerName</td><td>@t.FlightNumber</td><td>@t.Route</td><td>@t.TravelDate.ToString("dd MMM yyyy")</td><td>@t.TravelClass</td>
+                <td><span class="status-pill @statusClass">@t.Status</span>@(t.ScheduleChanged ? " ⚠" : "")</td><td>$@t.Amount.ToString("N2")</td>
+                <td><a class="btn btn-sm btn-outline-navy" asp-action="ReservationDetail" asp-route-bookingRef="@t.BookingRef">Manage</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (!Model.Rows.Any()) { <p class="text-muted mb-0">No reservations found.</p> }
+</div>

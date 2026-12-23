@@ -1,0 +1,43 @@
+<footer class="aeroflow-footer">
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-lg-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img src="~/images/AeroFlow-logo.png" alt="AeroFlow logo" class="brand-logo brand-logo-footer" />
+                </div>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6>Travel</h6>
+                <ul class="footer-links">
+                    <li><a asp-controller="Home" asp-action="Index">Book a Flight</a></li>
+                    <li><a asp-controller="Home" asp-action="FlightDetails">Flight Details</a></li>
+                    <li><a asp-controller="Customer" asp-action="MyTrips">My Trips</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6>Account</h6>
+                <ul class="footer-links">
+                    <li><a asp-controller="Account" asp-action="Login">Sign In</a></li>
+                    <li><a asp-controller="Account" asp-action="Register">Register</a></li>
+                    <li><a asp-controller="Customer" asp-action="Profile">Sky Miles</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6>Company</h6>
+                <ul class="footer-links">
+                    <li><a asp-controller="Home" asp-action="About">About Us</a></li>
+                    <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+                    <li><a asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6>Staff Access</h6>
+                <ul class="footer-links">
+                    <li><a asp-controller="Account" asp-action="StaffLogin">Clerk / Admin Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="footer-divider" />
+        <p class="footer-copy">&copy; @DateTime.Now.Year AeroFlow. Technical assessment build — demo data only.</p>
+    </div>
+</footer>

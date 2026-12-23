@@ -1,0 +1,56 @@
+@model BookingDetailsViewModel
+@{
+    ViewData["Title"] = "Reservation " + Model.Trip.BookingRef;
+    Layout = "_StaffLayout";
+    var statusClass = Model.Trip.Status switch { "Confirmed" => "status-confirmed", "Blocked" => "status-blocked", _ => "status-cancelled" };
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel-card mb-4">
+            <span class="status-pill @statusClass">@Model.Trip.Status</span>
+            @if (Model.Trip.Status == "Confirmed") { <a class="btn btn-sm btn-outline-navy float-end" asp-action="DownloadTicket" asp-route-bookingRef="@Model.Trip.BookingRef">⬇ Ticket PDF</a> }
+            <h5 class="mt-2">@Model.Trip.Route · @Model.Trip.CustomerName</h5>
+            <p class="text-muted mb-2">@Model.Trip.RefLabel: <strong>@Model.Trip.BookingRef</strong> · Total $@Model.Trip.Amount.ToString("N2") · @Model.Trip.TravelClass · @Model.SmokingPreference</p>
+            @if (Model.Trip.ScheduleChanged) { <div class="alert alert-warning small">Schedule changed on @Model.Trip.ChangedFlightNumber: @Model.Trip.PreviousDeparture?.ToString("dd MMM HH:mm") → @Model.Trip.NewDeparture?.ToString("dd MMM HH:mm")</div> }
+            @foreach (var seg in Model.Segments)
+            {
+                <div class="small border-top pt-2 mt-2"><strong>@seg.FlightNumber</strong> @seg.FromIata → @seg.ToIata · @seg.Departure.ToString("ddd dd MMM HH:mm") (@seg.DepartureZone) → @seg.Arrival.ToString("HH:mm") (@seg.ArrivalZone) · @seg.Aircraft</div>
+            }
+            <div class="small border-top pt-2 mt-2">Passengers: @Model.PassengerName</div>
+            @if (Model.SeatLines.Any()) { <div class="small border-top pt-2 mt-2">Seats: @string.Join(" · ", Model.SeatLines)</div> }
+            @if (Model.CanCancel) { <a class="btn btn-sm btn-outline-navy mt-2" asp-controller="Seats" asp-action="Booking" asp-route-bookingRef="@Model.Trip.BookingRef">💺 Seat map / change seats</a> }
+            @if (Model.CancellationNumber != null) { <div class="small">Cancellation number: <strong>@Model.CancellationNumber</strong></div> }
+        </div>
+        <div class="panel-card mb-4">
+            <h6 class="panel-title">Payments &amp; refunds (simulated)</h6>
+            <table class="table staff-table"><thead><tr><th>Date (UTC)</th><th>Type</th><th>Status</th><th>Amount</th><th>Reference</th></tr></thead>
+            <tbody>@foreach (var p in Model.Payments) { <tr><td>@p.DateUtc.ToString("dd MMM HH:mm")</td><td>@p.Kind</td><td>@p.Status</td><td>@(p.IsRefund ? "−" : "")$@p.Amount.ToString("N2")</td><td>@p.Reference</td></tr> }</tbody></table>
+        </div>
+        <div class="panel-card"><h6 class="panel-title">History</h6><ul class="small mb-0">@foreach (var h in Model.History) { <li>@h</li> }</ul></div>
+    </div>
+    <div class="col-lg-5">
+        @if (Model.CanConfirmBlock)
+        {
+            <div class="panel-card mb-4"><h6 class="panel-title">Confirm block</h6>
+                <form asp-action="StaffConfirm" method="post"><input type="hidden" name="bookingRef" value="@Model.Trip.BookingRef" /><button class="btn btn-brand w-100">Charge customer's card (simulated) &amp; confirm</button></form></div>
+        }
+        @if (Model.CanReschedule)
+        {
+            <div class="panel-card mb-4"><h6 class="panel-title">Reschedule</h6>
+                <form asp-action="StaffReschedule" method="post">
+                    <input type="hidden" name="bookingRef" value="@Model.Trip.BookingRef" />
+                    <label class="form-label">New departure date</label><input type="date" class="form-control mb-2" name="newDate" required min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    @if (Model.IsRoundTrip) { <label class="form-label">New return date</label><input type="date" class="form-control mb-2" name="newReturnDate" required min="@DateTime.Today.ToString("yyyy-MM-dd")" /> }
+                    <button class="btn btn-outline-navy w-100">Find alternatives</button>
+                </form></div>
+        }
+        else if (Model.Trip.Status == "Blocked") { <div class="panel-card mb-4 text-muted small">@Model.RescheduleBlockedReason</div> }
+        @if (Model.CanCancel)
+        {
+            <div class="panel-card"><h6 class="panel-title">Cancel</h6>
+                @if (Model.Trip.Status == "Confirmed") { <p class="small">Refund now: @Model.RefundPercent% = $@Model.RefundAmount.ToString("N2") (simulated). Sky Miles are deducted.</p> }
+                <form asp-action="StaffCancel" method="post" onsubmit="return confirm('Cancel this booking?');"><input type="hidden" name="bookingRef" value="@Model.Trip.BookingRef" /><button class="btn btn-outline-danger w-100">Cancel booking</button></form></div>
+        }
+    </div>
+</div>
+<a class="btn btn-outline-navy btn-sm mt-3" asp-action="Reservations">&larr; All reservations</a>

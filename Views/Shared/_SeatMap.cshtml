@@ -1,0 +1,59 @@
+@model SeatMapModel
+@{
+    // ViewData["Mode"]: view (read-only) | pick (choose while booking) | change (move a passenger on an existing booking)
+    string mode = ViewData["Mode"] as string ?? "view";
+    bool interactive = mode != "view";
+    string prevCabin = "";
+}
+<div class="seatmap" data-schedule="@Model.ScheduleId" data-mode="@mode" data-class="@Model.SelectableClass" data-flight="@Model.FlightNumber">
+    <div class="sm-head">
+        <div><strong>@Model.FlightNumber</strong> · @Model.Route · @Model.Aircraft · @Model.DepartureLocal.ToString("ddd dd MMM HH:mm")</div>
+        <div class="sm-counts">
+            @foreach (var f in Model.FreeByClass) { <span>@f.Key: @f.Value / @Model.TotalByClass[f.Key] free</span> }
+        </div>
+    </div>
+    <partial name="_SeatLegend" />
+
+    <div class="sm-scroll">
+        <div class="sm-plane">
+            <div class="sm-body">
+                <div class="sm-wing sm-wing-a"></div><div class="sm-wing sm-wing-b"></div>
+                <div class="sm-nose"><span class="sm-gal" title="Galley and lavatory">🚻</span></div>
+                <div class="sm-cabin">
+                    @foreach (var row in Model.Rows)
+                    {
+                        var cabin = row.Cells.Values.GroupBy(c => c.Class).OrderByDescending(g => g.Count()).First().Key;
+                        bool firstOfCabin = cabin != prevCabin; prevCabin = cabin;
+                        <div class="sm-col cl-@cabin @(firstOfCabin ? "sm-first" : "") @(row.GapBefore ? "sm-exit" : "")" data-cabin="@cabin">
+                            @if (row.GapBefore) { <i class="sm-ex t"></i><i class="sm-ex b"></i> }
+                            @if (Model.AisleBefore == "") { <span class="sm-rn">@row.Row</span> }
+                            @foreach (var l in Model.Letters)
+                            {
+                                if (l == Model.AisleBefore) { <span class="sm-rn">@row.Row</span> }
+                                if (row.Cells.TryGetValue(l, out var c))
+                                {
+                                    var title = c.Occupant != null ? $"{c.Label} · {c.Class} · {c.Occupant}"
+                                        : c.State == "taken" ? $"{c.Label} · occupied"
+                                        : c.State == "other" ? $"{c.Label} · {c.Class} cabin (not part of your booking)"
+                                        : $"{c.Label} · {c.Class} class{(c.Smoking ? " · smoking section" : "")}";
+                                    var css = $"sm-seat st-{c.State}";
+                                    if (interactive && c.State == "free")
+                                    {
+                                        <button type="button" class="@css" data-seat="@c.Id" data-seat-id="@c.Id" data-label="@c.Label" data-letter="@c.Letter" data-state="free" title="@title" aria-label="Seat @c.Label available"><span class="sm-lbl">@c.Letter</span>@if (c.Smoking) { <i class="sm-dot"></i> }</button>
+                                    }
+                                    else
+                                    {
+                                        <span class="@css" data-seat-id="@c.Id" title="@title"><span class="sm-lbl">@c.Letter</span>@if (c.Smoking) { <i class="sm-dot"></i> }</span>
+                                    }
+                                }
+                                else { <span class="sm-empty"></span> }
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="sm-tail"><span class="sm-gal" title="Rear galley and lavatories">🚻</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="sm-scrollhint">Scroll down to see every row ↓</div>
+</div>

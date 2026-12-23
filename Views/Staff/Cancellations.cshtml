@@ -1,0 +1,15 @@
+@model StaffHistoryVm
+@{
+    ViewData["Title"] = "Cancellations & Rescheduling";
+    Layout = "_StaffLayout";
+}
+<div class="panel-card mb-4">
+    <h6 class="panel-title">Cancellations</h6>
+    <table class="table staff-table" data-page-size="8"><thead><tr><th>Cancellation no.</th><th>Booking</th><th>Type</th><th>Refund %</th><th>Refund (simulated)</th><th>Miles deducted</th><th>By</th><th>Date (UTC)</th></tr></thead>
+    <tbody>@foreach (var c in Model.Cancellations) { <tr><td>@c.Number</td><td>@c.BookingRef</td><td>@c.Type</td><td>@c.Percent%</td><td>$@c.Refund.ToString("N2")</td><td>@c.Miles</td><td>@c.By</td><td>@c.DateUtc.ToString("dd MMM yyyy HH:mm")</td></tr> }</tbody></table>
+</div>
+<div class="panel-card">
+    <h6 class="panel-title">Reschedules (previous itineraries are preserved)</h6>
+    <table class="table staff-table" data-page-size="8"><thead><tr><th>Old no.</th><th>New no.</th><th>Fare difference</th><th>Old itinerary</th><th>New itinerary</th><th>By</th><th>Date (UTC)</th></tr></thead>
+    <tbody>@foreach (var r in Model.Reschedules) { <tr><td>@r.OldNumber</td><td>@r.NewNumber</td><td>@(r.Difference >= 0 ? "+" : "−")$@Math.Abs(r.Difference).ToString("N2")</td><td class="small">@r.Old</td><td class="small">@r.New</td><td>@r.By</td><td>@r.DateUtc.ToString("dd MMM yyyy HH:mm")</td></tr> }</tbody></table>
+</div>

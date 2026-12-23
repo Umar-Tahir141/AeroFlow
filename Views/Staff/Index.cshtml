@@ -1,0 +1,93 @@
+@model StaffDashboardViewModel
+@using AeroFlow.Infrastructure
+@{
+    ViewData["Title"] = "Dashboard Overview";
+    Layout = "_StaffLayout";
+    var ins = Model.Insights;
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="~/css/dashboard-insights.css" asp-append-version="true" />
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6"><div class="stat-card"><div class="stat-icon bg-navy-soft"><partial name="_Icon" model='"plane"' /></div><div class="stat-value">@Model.TodaysFlights</div><div class="stat-label">Today's Flights (UTC day)</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="stat-card"><div class="stat-icon bg-blue-soft"><partial name="_Icon" model='"ticket"' /></div><div class="stat-value">@Model.ActiveReservations</div><div class="stat-label">Confirmed Reservations</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="stat-card"><div class="stat-icon bg-amber-soft"><partial name="_Icon" model='"lock"' /></div><div class="stat-value">@Model.BlockedTickets</div><div class="stat-label">Blocked Tickets</div></div></div>
+    <div class="col-xl-3 col-md-6"><div class="stat-card"><div class="stat-icon bg-green-soft"><partial name="_Icon" model='"dollar"' /></div><div class="stat-value">$@Model.RevenueToday.ToString("N0")</div><div class="stat-label">Net simulated revenue today</div></div></div>
+</div>
+
+<div class="kpi-grid">
+    @foreach (var k in ins.Kpis)
+    {
+        <div class="kpi-tile">
+            <div class="kpi-icon"><i class="@k.Icon"></i></div>
+            <div><div class="kpi-value">@k.Value</div><div class="kpi-label">@k.Label</div><div class="kpi-hint">@k.Hint</div></div>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6"><div class="chart-card"><h6>New bookings — last 14 days</h6><div class="chart-box"><canvas id="chBookings"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="chart-card"><h6>Net revenue — last 14 days (simulated)</h6><div class="chart-box"><canvas id="chRevenue"></canvas></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4 col-md-6"><div class="chart-card"><h6>Bookings by status</h6><div class="chart-box"><canvas id="chStatus"></canvas></div></div></div>
+    <div class="col-lg-4 col-md-6"><div class="chart-card"><h6>Bookings by class</h6><div class="chart-box"><canvas id="chClass"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="chart-card"><h6>Busiest routes</h6><div class="chart-box"><canvas id="chRoutes"></canvas></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7"><div class="chart-card"><h6>Route network</h6><div id="netMap" class="af-map"></div></div></div>
+    <div class="col-lg-5"><div class="chart-card"><h6>Seat load factor — next 7 days (%)</h6><div class="chart-box tall"><canvas id="chLoad"></canvas></div></div></div>
+</div>
+
+<div class="chart-card mb-4">
+    <h6>Live weather at our airports</h6>
+    <div id="weatherBox" class="weather-grid"></div>
+    <div class="weather-note">Live data from Open-Meteo. “Possible delays / disruption” flags are a quick guide from wind and weather codes — check Schedule to apply real delays.</div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <h6 class="panel-title">Flights departing soon</h6>
+            <table class="table staff-table" data-page-size="5">
+                <thead><tr><th>Flight</th><th>Route</th><th>Departure (local)</th><th>Seats held/sold</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var d in Model.Departures)
+                {
+                    var cls = d.Status == "Scheduled" ? "status-confirmed" : d.Status == "Delayed" ? "status-blocked" : "status-cancelled";
+                    <tr><td>@d.FlightNumber</td><td>@d.Route</td><td>@d.DepartureLocal.ToString("dd MMM HH:mm")</td><td>@d.Sold / @d.Total</td><td><span class="status-pill @cls">@d.Status</span></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel-card">
+            <h6 class="panel-title">Cancellations (last 7 days)</h6>
+            <p class="display-6 fw-bold text-navy mb-1">@Model.PendingCancellations</p>
+            <p class="text-muted small mb-3">Processed automatically using the configured refund rules.</p>
+            <a class="btn btn-outline-navy btn-sm w-100" asp-controller="Staff" asp-action="Cancellations">View History</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/dashboard-insights.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            AF.chart('chBookings', 'line', @Html.Raw(Js.Json(ins.Trend)), { label: 'Bookings' });
+            AF.chart('chRevenue', 'bar', @Html.Raw(Js.Json(ins.Revenue)), { label: 'Revenue', prefix: '$' });
+            AF.chart('chStatus', 'doughnut', @Html.Raw(Js.Json(ins.Status)));
+            AF.chart('chClass', 'doughnut', @Html.Raw(Js.Json(ins.Classes)));
+            AF.chart('chRoutes', 'bar', @Html.Raw(Js.Json(ins.Routes)), { horizontal: true, label: 'Bookings' });
+            AF.chart('chLoad', 'line', @Html.Raw(Js.Json(ins.Line)), { label: 'Load factor', suffix: '%' });
+            AF.map('netMap', @Html.Raw(Js.Json(ins.Points)), @Html.Raw(Js.Json(ins.Lines)));
+            AF.weather('weatherBox', @Html.Raw(Js.Json(ins.Weather)));
+        });
+    </script>
+}

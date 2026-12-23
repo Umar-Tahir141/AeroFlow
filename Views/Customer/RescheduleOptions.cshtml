@@ -1,0 +1,34 @@
+@model RescheduleSearchViewModel
+@{
+    ViewData["Title"] = "Reschedule";
+    Layout = "_CustomerLayout";
+    var b = Model.Booking;
+    bool round = Model.Booking.IsRoundTrip;
+}
+<p class="text-muted mb-3">Booking <strong>@b.Trip.BookingRef</strong> · @b.Trip.Route · current total $@b.Trip.Amount.ToString("N2")</p>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-warning">@Model.ErrorMessage</div>
+    <a class="btn btn-outline-navy btn-sm" asp-action="ManageBooking" asp-route-bookingRef="@b.Trip.BookingRef">Choose other dates</a>
+}
+else
+{
+    <form asp-controller="Customer" asp-action="RescheduleConfirm" method="post" onsubmit="return confirm('Apply this change? A new confirmation number will be issued.');">
+        <input type="hidden" name="bookingRef" value="@b.Trip.BookingRef" />
+        <h6 class="section-label">Onward flights — @Model.NewDepartureDate.ToString("dd MMM yyyy")</h6>
+        <div class="flight-list mb-4">
+            @foreach (var f in Model.OnwardFlights) { <partial name="_FlightCard" model="f" view-data='new ViewDataDictionary(ViewData) { { "SelectName", "onward" } }' /> }
+        </div>
+        @if (round)
+        {
+            <h6 class="section-label">Return flights — @Model.NewReturnDate?.ToString("dd MMM yyyy")</h6>
+            <div class="flight-list mb-4">
+                @foreach (var f in Model.ReturnFlights!) { <partial name="_FlightCard" model="f" view-data='new ViewDataDictionary(ViewData) { { "SelectName", "returnKey" } }' /> }
+            </div>
+        }
+        <p class="text-muted small">A higher new price is charged to your card and a lower price is credited (simulated). The exact difference is recalculated on confirmation.</p>
+        <button class="btn btn-brand" type="submit">Confirm Reschedule</button>
+        <a class="btn btn-outline-navy" asp-action="ManageBooking" asp-route-bookingRef="@b.Trip.BookingRef">Exit</a>
+    </form>
+}

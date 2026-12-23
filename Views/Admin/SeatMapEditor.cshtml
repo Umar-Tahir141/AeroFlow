@@ -1,0 +1,70 @@
+@model AircraftLayoutVm
+@using AeroFlow.Infrastructure
+@{
+    ViewData["Title"] = "Seat map editor";
+    Layout = "_StaffLayout";
+}
+<link rel="stylesheet" href="~/css/seatmap.css" asp-append-version="true" />
+@Html.AntiForgeryToken()
+
+<p class="text-muted">Aircraft <strong>@Model.Registration</strong> · @Model.Model · @Model.Airline. Pick a brush, then click seats. <strong>Cabin brushes</strong> set a seat's class (or add a seat on an empty slot); <strong>Remove</strong> deletes a seat; <strong>Smoking</strong> toggles the smoking-section marker. Changes apply to the whole fleet type's future flights when you press Save.</p>
+
+<div id="edMsg" class="alert" style="display:none"></div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel-card">
+            <div class="ed-toolbar">
+                <button type="button" class="ed-brush" data-brush="First" style="background:#f2c230;color:#5b4300">First</button>
+                <button type="button" class="ed-brush" data-brush="Business" style="background:#17358f;color:#fff">Business</button>
+                <button type="button" class="ed-brush active" data-brush="Club" style="background:#2f8bff;color:#fff">Club</button>
+                <button type="button" class="ed-brush" data-brush="Remove">Remove seat</button>
+                <button type="button" class="ed-brush" data-brush="Smoke">Smoking toggle</button>
+            </div>
+            <div class="seatmap sm-editor">
+                <div class="sm-legend">
+                    <span><i class="cab cl-First"></i> First</span><span><i class="cab cl-Business"></i> Business</span><span><i class="cab cl-Club"></i> Club</span>
+                    <span><i class="dot-sw"></i> Smoking section</span><span><i class="exit-sw"></i> Gap in row numbers = exit row</span>
+                </div>
+                <div class="sm-scroll"><div class="sm-plane"><div class="sm-body">
+                    <div class="sm-wing sm-wing-a"></div><div class="sm-wing sm-wing-b"></div>
+                    <div class="sm-nose"><span class="sm-gal">🚻</span></div>
+                    <div class="sm-cabin" id="edGrid"></div>
+                    <div class="sm-tail"><span class="sm-gal">🚻</span></div>
+                </div></div></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel-card mb-4">
+            <h6 class="panel-title">Summary</h6>
+            <p id="edSummary" class="mb-3"></p>
+            <button type="button" id="edSave" class="btn btn-brand w-100">Save seat map</button>
+            <p class="text-muted small mt-2 mb-0">Seats occupied on upcoming flights cannot be removed or moved to another cabin until those passengers are moved. Capacity of upcoming flights is updated automatically.</p>
+        </div>
+        <div class="panel-card">
+            <h6 class="panel-title">Add rows</h6>
+            <div class="row g-2">
+                <div class="col-6"><label class="form-label">Cabin</label><select id="edRowClass" class="form-select"><option>Club</option><option>Business</option><option>First</option></select></div>
+                <div class="col-6"><label class="form-label">Rows to add</label><input id="edRowCount" type="number" min="1" max="20" value="1" class="form-control" /></div>
+                <div class="col-12"><label class="form-label">Seat letters per row</label><input id="edRowLetters" class="form-control" value="ABCDEF" /></div>
+                <div class="col-12"><button type="button" id="edAddRow" class="btn btn-outline-navy w-100">Add at the back</button></div>
+            </div>
+        </div>
+        <a class="btn btn-outline-navy btn-sm mt-3" asp-controller="Staff" asp-action="Aircraft">&larr; Aircraft</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/seatmap.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            AFSeatEditor({
+                aircraftId: @Model.AircraftId,
+                seats: @Html.Raw(Js.Json(Model.Seats)),
+                saveUrl: '@Url.Action("SaveSeatMap", "Admin")',
+                token: document.querySelector('input[name="__RequestVerificationToken"]').value
+            });
+        });
+    </script>
+}

@@ -1,0 +1,88 @@
+/* ==========================================================================
+   AeroFlow — Staff / Clerk dashboard styles (desktop-optimized)
+   ========================================================================== */
+
+.staff-body { background: var(--af-grey-50); min-width: 1024px; overflow-x: auto; }
+
+.staff-shell { display: flex; min-height: 100vh; }
+
+/* ----- Sidebar ----- */
+.staff-sidebar {
+    width: 260px;
+    flex: 0 0 260px;
+    background: var(--af-navy);
+    color: #cfd9ea;
+    padding: 1.5rem 1rem;
+    min-height: 100vh;
+}
+.staff-brand { display: flex; align-items: center; gap: .6rem; padding: .5rem .5rem 1.5rem; }
+.staff-brand .brand-text { color: #fff; }
+.staff-brand-sub { color: #9fb0c9; font-size: .7rem; }
+.staff-nav { display: flex; flex-direction: column; gap: .25rem; }
+.staff-nav-link {
+    display: flex; align-items: center; gap: .65rem;
+    color: #cfd9ea; padding: .65rem .75rem; border-radius: var(--af-radius-sm);
+    font-weight: 600; font-size: .9rem;
+}
+.staff-nav-link:hover { background: rgba(255,255,255,.06); color: #fff; }
+.staff-nav-link.active { background: var(--af-blue); color: #fff; }
+.staff-nav-divider { border-color: rgba(255,255,255,.12); margin: .75rem 0; }
+
+/* ----- Content area ----- */
+.staff-content { flex: 1; min-width: 0; }
+.staff-topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--af-grey-200);
+    padding: 1.1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.staff-page-title { font-size: 1.3rem; margin: 0; }
+.staff-user { text-align: right; }
+.staff-user-name { display: block; font-weight: 700; color: var(--af-navy); font-size: .9rem; }
+.staff-user-role { display: block; font-size: .75rem; color: var(--af-grey-500); }
+.staff-main { padding: 2rem; }
+
+/* ----- Stat cards ----- */
+.stat-card {
+    background: #fff;
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.5rem;
+}
+.stat-icon {
+    width: 44px; height: 44px; border-radius: var(--af-radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: .75rem;
+}
+.bg-navy-soft { background: #e7edf7; }
+.bg-blue-soft { background: #e7f1ff; }
+.bg-amber-soft { background: #fdf0d8; }
+.bg-green-soft { background: #e1f6ee; }
+.stat-value { font-size: 1.6rem; font-weight: 800; color: var(--af-navy); }
+.stat-label { font-size: .8rem; color: var(--af-grey-500); }
+
+/* ----- Panels & tables ----- */
+.panel-card {
+    background: #fff;
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius);
+    padding: 1.5rem;
+}
+.panel-title { font-size: .95rem; text-transform: uppercase; letter-spacing: .04em; color: var(--af-grey-500); margin-bottom: 1rem; }
+.staff-table { margin-bottom: 0; }
+.staff-table th {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--af-grey-500); border-bottom-width: 1px;
+}
+.staff-table td { vertical-align: middle; font-size: .9rem; }
+
+/* ----- Aircraft seat bars ----- */
+.aircraft-card {
+    border: 1px solid var(--af-grey-200);
+    border-radius: var(--af-radius-sm);
+    padding: 1.1rem;
+}
+.seat-bar { height: 8px; background: var(--af-grey-100); border-radius: 999px; margin-top: .6rem; overflow: hidden; }
+.seat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--af-blue), var(--af-navy)); }

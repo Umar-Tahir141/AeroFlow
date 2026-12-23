@@ -1,0 +1,30 @@
+/* AeroFlow - dashboard insights: KPI tiles, chart cards, weather widget, map */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.kpi-tile { background: #fff; border: 1px solid #e6ecf5; border-radius: 14px; padding: 1rem 1.1rem; display: flex; gap: .8rem; align-items: center; }
+.kpi-icon { width: 42px; height: 42px; border-radius: 12px; background: #eaf2ff; color: #0b5fff; display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
+.kpi-value { font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 1.35rem; color: #0b2447; line-height: 1.1; }
+.kpi-label { font-size: .78rem; color: #6b7a90; }
+.kpi-hint { font-size: .7rem; color: #9aa7ba; }
+
+.chart-card { background: #fff; border: 1px solid #e6ecf5; border-radius: 14px; padding: 1.1rem 1.2rem; height: 100%; }
+.chart-card h6 { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: #6b7a90; margin-bottom: .8rem; }
+.chart-box { position: relative; height: 240px; }
+.chart-box.tall { height: 300px; }
+
+.af-map { height: 340px; border-radius: 12px; overflow: hidden; z-index: 0; }
+
+.weather-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .8rem; }
+.weather-card { border: 1px solid #e6ecf5; border-radius: 12px; padding: .8rem .9rem; background: linear-gradient(160deg, #f5f9ff, #fff); }
+.weather-card .wc-city { font-weight: 700; color: #0b2447; font-size: .9rem; }
+.weather-card .wc-code { font-size: .7rem; color: #6b7a90; }
+.weather-card .wc-main { display: flex; align-items: center; gap: .5rem; margin: .35rem 0; }
+.weather-card .wc-icon { font-size: 1.9rem; line-height: 1; }
+.weather-card .wc-temp { font-family: Manrope, Inter, sans-serif; font-size: 1.5rem; font-weight: 800; color: #0b2447; }
+.weather-card .wc-meta { font-size: .72rem; color: #6b7a90; }
+.weather-card .wc-days { display: flex; gap: .35rem; margin-top: .5rem; font-size: .68rem; color: #51607a; }
+.weather-card .wc-days span { background: #eef4ff; border-radius: 6px; padding: .1rem .35rem; }
+.wc-flag { display: inline-block; font-size: .68rem; font-weight: 600; padding: .08rem .45rem; border-radius: 999px; }
+.wc-flag.good { background: #e3f7ec; color: #14804a; }
+.wc-flag.caution { background: #fff1db; color: #b36200; }
+.wc-flag.bad { background: #fde6e6; color: #b42318; }
+.weather-note { font-size: .7rem; color: #9aa7ba; margin-top: .6rem; }

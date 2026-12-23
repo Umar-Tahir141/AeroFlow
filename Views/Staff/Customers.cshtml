@@ -1,0 +1,11 @@
+@model StaffCustomersVm
+@{
+    ViewData["Title"] = "Customers";
+    Layout = "_StaffLayout";
+}
+<div class="panel-card">
+    <form method="get" class="d-flex gap-2 mb-3"><input class="form-control form-control-sm" style="max-width:320px" name="q" value="@Model.Q" placeholder="Name, email, User ID, phone" /><button class="btn btn-sm btn-outline-navy">Search</button></form>
+    <table class="table staff-table" data-page-size="10"><thead><tr><th>Name</th><th>User ID</th><th>Email</th><th>Card</th><th>Sky Miles</th><th>Bookings</th><th></th></tr></thead>
+    <tbody>@foreach (var c in Model.Rows) { <tr><td>@c.Name</td><td>@c.UserName</td><td>@c.Email</td><td>@(c.CardLast4 == null ? "—" : "•••• " + c.CardLast4)</td><td>@c.Miles.ToString("N0")</td><td>@c.Bookings</td>
+        <td><a class="btn btn-sm btn-outline-navy" asp-action="Reservations" asp-route-q="@c.Email">Bookings</a></td></tr> }</tbody></table>
+</div>

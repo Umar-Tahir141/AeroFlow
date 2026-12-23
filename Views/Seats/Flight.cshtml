@@ -1,0 +1,31 @@
+@model FlightSeatMapVm
+@{
+    ViewData["Title"] = "Flight seat map " + Model.Map.FlightNumber;
+    Layout = "_StaffLayout";
+}
+<link rel="stylesheet" href="~/css/seatmap.css" asp-append-version="true" />
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <h6 class="panel-title">Cabin (hover a taken seat to see the passenger)</h6>
+            <partial name="_SeatMap" model="Model.Map" />
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <h6 class="panel-title">Seated passengers (@Model.Occupants.Count)</h6>
+            <table class="table staff-table" data-page-size="10">
+                <thead><tr><th>Seat</th><th>Cabin</th><th>Passenger</th><th>Booking</th></tr></thead>
+                <tbody>
+                @foreach (var o in Model.Occupants)
+                {
+                    <tr><td>@o.Seat</td><td>@o.Class</td><td>@o.Passenger</td><td><a asp-controller="Staff" asp-action="ReservationDetail" asp-route-bookingRef="@o.BookingRef">@o.BookingRef</a></td></tr>
+                }
+                </tbody>
+            </table>
+            @if (!Model.Occupants.Any()) { <p class="text-muted mb-0">No seats are assigned on this flight yet.</p> }
+        </div>
+        <a class="btn btn-outline-navy btn-sm mt-3" asp-controller="Staff" asp-action="Schedule">&larr; Schedule</a>
+    </div>
+</div>

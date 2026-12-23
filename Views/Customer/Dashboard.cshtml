@@ -1,0 +1,124 @@
+@model CustomerDashboardViewModel
+@using AeroFlow.Infrastructure
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_CustomerLayout";
+    var ins = Model.Insights;
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="~/css/dashboard-insights.css" asp-append-version="true" />
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <p class="text-muted mb-0">Welcome back, @Model.Profile.FirstName. Here's what's coming up.</p>
+    <a class="btn btn-brand btn-sm" asp-controller="Home" asp-action="Index">+ Book a flight</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-navy-soft"><partial name="_Icon" model='"plane"' /></div>
+            <div class="stat-value">@Model.UpcomingTrips.Count</div>
+            <div class="stat-label">Upcoming Trips</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-amber-soft"><partial name="_Icon" model='"lock"' /></div>
+            <div class="stat-value">@Model.BlockedCount</div>
+            <div class="stat-label">Blocked Tickets</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon bg-green-soft"><partial name="_Icon" model='"star"' /></div>
+            <div class="stat-value">@Model.Profile.SkyMiles.ToString("N0")</div>
+            <div class="stat-label">Sky Miles (@Model.Profile.MembershipTier)</div>
+        </div>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    @foreach (var k in ins.Kpis)
+    {
+        <div class="kpi-tile">
+            <div class="kpi-icon"><i class="@k.Icon"></i></div>
+            <div><div class="kpi-value">@k.Value</div><div class="kpi-label">@k.Label</div><div class="kpi-hint">@k.Hint</div></div>
+        </div>
+    }
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6"><div class="chart-card"><h6>Spending per month (simulated)</h6><div class="chart-box"><canvas id="chSpend"></canvas></div></div></div>
+    <div class="col-lg-3 col-md-6"><div class="chart-card"><h6>Bookings by status</h6><div class="chart-box"><canvas id="chStatus"></canvas></div></div></div>
+    <div class="col-lg-3 col-md-6"><div class="chart-card"><h6>Top destinations</h6><div class="chart-box"><canvas id="chDest"></canvas></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7"><div class="chart-card"><h6>Your trip map</h6><div id="tripMap" class="af-map"></div></div></div>
+    <div class="col-lg-5"><div class="chart-card"><h6>Sky Miles growth</h6><div class="chart-box"><canvas id="chMiles"></canvas></div></div></div>
+</div>
+
+<div class="chart-card mb-4">
+    <h6>Live weather @(Model.UpcomingTrips.Any() ? "for your next trip" : "across our network")</h6>
+    <div id="weatherBox" class="weather-grid"></div>
+    <div class="weather-note">Live data from Open-Meteo. Conditions are a guide only; the airline publishes official delays.</div>
+</div>
+
+<div class="panel-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="panel-title mb-0">Upcoming Trips</h6>
+        <a asp-controller="Customer" asp-action="MyTrips" class="btn btn-outline-navy btn-sm">View All Trips</a>
+    </div>
+
+    @if (!Model.UpcomingTrips.Any())
+    {
+        <div class="state-box text-center py-5">
+            <p class="mb-2">No upcoming trips yet.</p>
+            <a class="btn btn-brand btn-sm" asp-controller="Home" asp-action="Index">Search Flights</a>
+        </div>
+    }
+    else
+    {
+        <div class="trip-list" data-page-size="3">
+            @foreach (var trip in Model.UpcomingTrips)
+            {
+                var statusClass = trip.Status == "Confirmed" ? "status-confirmed" : "status-blocked";
+                <div class="trip-card">
+                    <div class="trip-card-main">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="status-pill @statusClass">@trip.Status</span>
+                            <span class="text-muted small">@trip.RefLabel: @trip.BookingRef</span>
+                        </div>
+                        <h5 class="mb-1">@trip.Route</h5>
+                        <p class="text-muted mb-0 small">
+                            Flight @trip.FlightNumber · @trip.TravelDate.ToString("ddd, dd MMM yyyy") · @trip.TravelClass Class
+                        </p>
+                    </div>
+                    <div class="trip-card-actions">
+                        <a class="btn btn-outline-navy btn-sm w-100"
+                           asp-controller="Customer" asp-action="BookingDetails" asp-route-bookingRef="@trip.BookingRef">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/dashboard-insights.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            AF.chart('chSpend', 'bar', @Html.Raw(Js.Json(ins.Trend)), { label: 'Spend', prefix: '$' });
+            AF.chart('chStatus', 'doughnut', @Html.Raw(Js.Json(ins.Status)));
+            AF.chart('chDest', 'bar', @Html.Raw(Js.Json(ins.Routes)), { horizontal: true, label: 'Trips' });
+            AF.chart('chMiles', 'line', @Html.Raw(Js.Json(ins.Line)), { label: 'Sky Miles', suffix: ' mi' });
+            AF.map('tripMap', @Html.Raw(Js.Json(ins.Points)), @Html.Raw(Js.Json(ins.Lines)));
+            AF.weather('weatherBox', @Html.Raw(Js.Json(ins.Weather)));
+        });
+    </script>
+}

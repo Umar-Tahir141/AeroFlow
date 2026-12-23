@@ -1,0 +1,85 @@
+@model BookingDetailsViewModel
+@{
+    ViewData["Title"] = "Manage Booking";
+    Layout = "_CustomerLayout";
+}
+
+@if (TempData["BookingError"] != null) { <div class="alert alert-danger">@TempData["BookingError"]</div> }
+
+<p class="text-muted mb-4">
+    Booking <strong>@Model.Trip.BookingRef</strong> (@Model.Trip.Status) · @Model.Trip.Route · @Model.Trip.TravelDate.ToString("ddd, dd MMM yyyy")
+</p>
+
+<div class="row g-4">
+    @if (Model.CanConfirmBlock)
+    {
+        <div class="col-12">
+            <div class="panel-card">
+                <h6 class="panel-title">Confirm this blocked ticket</h6>
+                <p class="text-muted small">Pay $@Model.Trip.Amount.ToString("N2") (simulated) to turn this block into a confirmed ticket. Sky Miles are added after confirmation.</p>
+                <form asp-controller="Customer" asp-action="ConfirmBlock" method="post">
+                    <input type="hidden" name="blockingNumber" value="@Model.Trip.BookingRef" />
+                    <button class="btn btn-brand" type="submit">Pay &amp; Confirm</button>
+                </form>
+            </div>
+        </div>
+    }
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <h6 class="panel-title">Reschedule Flight</h6>
+            @if (Model.CanReschedule)
+            {
+                <p class="text-muted small">Current: departs @Model.OnwardDate.ToString("dd MMM yyyy")@(Model.ReturnDate.HasValue ? ", returns " + Model.ReturnDate.Value.ToString("dd MMM yyyy") : ""). Pick new dates; you will see the available flights and the fare difference before anything changes.</p>
+                <form asp-controller="Customer" asp-action="Reschedule" method="post">
+                    <input type="hidden" name="bookingRef" value="@Model.Trip.BookingRef" />
+                    <div class="mb-3">
+                        <label class="form-label">New departure date</label>
+                        <input type="date" class="form-control" name="newDate" required min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    @if (Model.IsRoundTrip)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">New return date</label>
+                            <input type="date" class="form-control" name="newReturnDate" required min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                    }
+                    <button type="submit" class="btn btn-brand w-100">Find Alternative Flights</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">@(Model.RescheduleBlockedReason ?? "This ticket cannot be rescheduled.")</p>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel-card h-100">
+            <h6 class="panel-title">Cancel Booking</h6>
+            @if (Model.CanCancel)
+            {
+                @if (Model.Trip.Status == "Confirmed")
+                {
+                    <table class="table staff-table">
+                        <thead><tr><th>Applicable date range</th><th>Refundable</th></tr></thead>
+                        <tbody>@foreach (var r in Model.RefundRules) { <tr><td>@r.Range</td><td>@r.Percent%</td></tr> }</tbody>
+                    </table>
+                    <p class="mb-3">If you cancel now: <strong>@Model.RefundPercent%</strong> refund = <strong>$@Model.RefundAmount.ToString("N2")</strong> (simulated credit to your card). Sky Miles earned on this trip will be deducted.</p>
+                }
+                else
+                {
+                    <p class="text-muted small mb-3">Cancelling a blocked ticket is free and releases the held seats.</p>
+                }
+                <form asp-controller="Customer" asp-action="Cancel" method="post"
+                      onsubmit="return confirm('Cancel booking @Model.Trip.BookingRef? This cannot be undone.');">
+                    <input type="hidden" name="bookingRef" value="@Model.Trip.BookingRef" />
+                    <button type="submit" class="btn btn-outline-danger w-100">Cancel This Booking</button>
+                </form>
+            }
+            else { <p class="text-muted small mb-0">This booking can no longer be cancelled.</p> }
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a class="btn btn-outline-navy btn-sm" asp-controller="Customer" asp-action="BookingDetails" asp-route-bookingRef="@Model.Trip.BookingRef">&larr; Back to Booking Details</a>
+</div>

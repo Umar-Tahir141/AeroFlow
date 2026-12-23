@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1280" />
+    <title>@ViewData["Title"] - AeroFlow Staff</title>
+    <link rel="icon" type="image/png" href="~/images/AeroFlow-logo.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/aeroflow-staff.css" asp-append-version="true" />
+</head>
+<body class="staff-body">
+    <div class="staff-shell">
+        <partial name="_StaffSidebar" />
+        <div class="staff-content">
+            <header class="staff-topbar">
+                <h1 class="staff-page-title">@ViewData["Title"]</h1>
+                <div class="staff-user">
+                    <span class="staff-user-name">@User.Identity?.Name</span>
+                    <span class="staff-user-role">@(User.IsInRole("Admin") ? "Administrator" : "Reservations Clerk")</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline ms-2"><button class="btn btn-sm btn-outline-navy">Sign out</button></form>
+                </div>
+            </header>
+            <main class="staff-main">
+                @if (TempData["StaffMessage"] != null) { <div class="alert alert-success">@TempData["StaffMessage"]</div> }
+                @if (TempData["StaffError"] != null) { <div class="alert alert-danger">@TempData["StaffError"]</div> }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/staff.js" asp-append-version="true"></script>
+    <script src="~/js/paginate.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,148 @@
+@model FlightSearchViewModel
+
+<datalist id="airportList">
+    @foreach (var a in Model.AirportList) { <option value="@a.Value">@a.Name</option> }
+</datalist>
+<form asp-controller="Home" asp-action="Search" method="post" id="flightSearchForm" novalidate>
+    <input type="hidden" asp-for="OriginCityId" />
+    <input type="hidden" asp-for="DestinationCityId" />
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <!-- Trip type toggle: JS shows/hides the return-date field -->
+    <div class="trip-type-toggle mb-3" role="radiogroup" aria-label="Trip type">
+        <input type="radio" class="btn-check" name="TripType" id="tripOneway" value="oneway" autocomplete="off" @(Model.IsRoundTrip ? "" : "checked")>
+        <label class="btn btn-toggle" for="tripOneway">One-way</label>
+
+        <input type="radio" class="btn-check" name="TripType" id="tripRoundtrip" value="roundtrip" autocomplete="off" @(Model.IsRoundTrip ? "checked" : "")>
+        <label class="btn btn-toggle" for="tripRoundtrip">Round-trip</label>
+    </div>
+
+    <!-- Origin / destination: fixed 2-up grid, independent of page width, with the swap
+         button riding on the shared edge so neither field ever gets squeezed. -->
+    <div class="search-row search-row-route">
+        <div class="search-field">
+            <label class="form-label" asp-for="Origin">From</label>
+            <input class="form-control" asp-for="Origin" id="originSelect" list="airportList" autocomplete="off" placeholder="City or airport code" />
+            <span asp-validation-for="Origin" class="invalid-feedback d-block"></span>
+        </div>
+
+        <button type="button" id="swapAirports" class="btn btn-icon search-swap-btn" title="Swap origin and destination" aria-label="Swap origin and destination">
+            <partial name="_Icon" model='"swap"' />
+        </button>
+
+        <div class="search-field">
+            <label class="form-label" asp-for="Destination">To</label>
+            <input class="form-control" asp-for="Destination" id="destinationSelect" list="airportList" autocomplete="off" placeholder="City or airport code" />
+            <span asp-validation-for="Destination" class="invalid-feedback d-block"></span>
+        </div>
+    </div>
+
+    <!-- Dates: Depart and the optional "search up to" range share ONE line (keeps the card short) -->
+    <div class="search-row search-row-dates">
+        <div class="search-field">
+            <label class="form-label" asp-for="DepartureDate">Depart</label>
+            <input class="form-control" asp-for="DepartureDate" type="date" />
+            <span asp-validation-for="DepartureDate" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="search-field">
+            <label class="form-label" asp-for="DepartureDateTo">Or search up to <span class="text-muted small">(optional)</span></label>
+            <input class="form-control" asp-for="DepartureDateTo" type="date" />
+            <span asp-validation-for="DepartureDateTo" class="invalid-feedback d-block"></span>
+        </div>
+    </div>
+
+    <!-- Return dates (round-trip only; site.js shows/hides this wrapper) -->
+    <div id="returnDateGroup" style="display:none;">
+        <div class="search-row search-row-dates">
+            <div class="search-field">
+                <label class="form-label" asp-for="ReturnDate">Return</label>
+                <input class="form-control" asp-for="ReturnDate" type="date" />
+                <span asp-validation-for="ReturnDate" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="search-field">
+                <label class="form-label" asp-for="ReturnDateTo">Or return up to <span class="text-muted small">(optional)</span></label>
+                <input class="form-control" asp-for="ReturnDateTo" type="date" />
+                <span asp-validation-for="ReturnDateTo" class="invalid-feedback d-block"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passengers / class: 2-up grid -->
+    <div class="search-row search-row-secondary">
+        <div class="search-field">
+            <label class="form-label">Passengers</label>
+            <div class="passenger-selector dropdown">
+                <button class="form-control text-start dropdown-toggle" type="button" data-bs-toggle="dropdown" id="passengerSummaryBtn">
+                    <span id="passengerSummaryText">1 Adult</span>
+                </button>
+                <div class="dropdown-menu p-3 passenger-dropdown">
+                    <div class="passenger-row d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <div class="fw-semibold">Adults</div>
+                            <small class="text-muted">12+ years</small>
+                        </div>
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" data-target="Adults" data-step="-1">−</button>
+                            <input type="number" class="stepper-value" asp-for="Adults" min="1" max="9" readonly />
+                            <button type="button" class="stepper-btn" data-target="Adults" data-step="1">+</button>
+                        </div>
+                    </div>
+                    <div class="passenger-row d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <div class="fw-semibold">Children</div>
+                            <small class="text-muted">2-11 years</small>
+                        </div>
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" data-target="Children" data-step="-1">−</button>
+                            <input type="number" class="stepper-value" asp-for="Children" min="0" max="9" readonly />
+                            <button type="button" class="stepper-btn" data-target="Children" data-step="1">+</button>
+                        </div>
+                    </div>
+                    <div class="passenger-row d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">Senior Citizens</div>
+                            <small class="text-muted">60+ years</small>
+                        </div>
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" data-target="Seniors" data-step="-1">−</button>
+                            <input type="number" class="stepper-value" asp-for="Seniors" min="0" max="9" readonly />
+                            <button type="button" class="stepper-btn" data-target="Seniors" data-step="1">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-field">
+            <label class="form-label" asp-for="TravelClass">Travel Class</label>
+            <select class="form-select" asp-for="TravelClass">
+                @foreach (var c in Model.ClassList)
+                {
+                    <option value="@c">@c</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <!-- Cabin preference and sorting -->
+    <div class="search-row search-row-secondary mt-2">
+        <div class="search-field">
+            <label class="form-label" asp-for="SmokingPreference">Cabin preference</label>
+            <select class="form-select" asp-for="SmokingPreference">
+                <option value="NonSmoking">Non-smoking</option>
+                <option value="Smoking">Smoking</option>
+            </select>
+        </div>
+        <div class="search-field">
+            <label class="form-label" asp-for="Sort">Sort by</label>
+            <select class="form-select" asp-for="Sort">
+                <option value="price">Lowest price</option>
+                <option value="duration">Shortest journey</option>
+            </select>
+        </div>
+    </div>
+    <span asp-validation-for="Adults" class="invalid-feedback d-block"></span>
+
+    <!-- Search button: always full width and on its own row, so it never
+         competes with other fields for space regardless of card width -->
+    <button type="submit" class="btn btn-brand btn-search w-100 mt-3">Search Flights</button>
+</form>

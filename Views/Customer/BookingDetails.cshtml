@@ -1,0 +1,119 @@
+@model BookingDetailsViewModel
+@{
+    ViewData["Title"] = "Booking Details";
+    Layout = "_CustomerLayout";
+    var statusClass = Model.Trip.Status switch { "Confirmed" => "status-confirmed", "Blocked" => "status-blocked", _ => "status-cancelled" };
+}
+
+@if (TempData["BookingMessage"] != null) { <div class="alert alert-success">@TempData["BookingMessage"]</div> }
+@if (TempData["BookingError"] != null) { <div class="alert alert-danger">@TempData["BookingError"]</div> }
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+    <div>
+        <span class="status-pill @statusClass mb-2 d-inline-block">@Model.Trip.Status</span>
+        <h5 class="mb-1">@Model.Trip.Route</h5>
+        <p class="text-muted mb-0">@Model.Trip.RefLabel: <strong>@Model.Trip.BookingRef</strong></p>
+        @if (Model.BlockingNumber != null && Model.ConfirmationNumber != null) { <p class="text-muted small mb-0">Original blocking number: @Model.BlockingNumber</p> }
+        @if (Model.CancellationNumber != null) { <p class="text-muted small mb-0">Cancellation number: <strong>@Model.CancellationNumber</strong></p> }
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (Model.Trip.Status == "Confirmed")
+        {
+            <a class="btn btn-outline-navy" asp-controller="Customer" asp-action="DownloadTicket" asp-route-bookingRef="@Model.Trip.BookingRef">⬇ Download ticket (PDF)</a>
+        }
+        @if (Model.CanCancel)
+        {
+            <a class="btn btn-outline-navy" asp-controller="Seats" asp-action="Booking" asp-route-bookingRef="@Model.Trip.BookingRef">💺 Seat map</a>
+        }
+        @if (Model.CanCancel || Model.CanReschedule || Model.CanConfirmBlock)
+        {
+            <a class="btn btn-brand" asp-controller="Customer" asp-action="ManageBooking" asp-route-bookingRef="@Model.Trip.BookingRef">Manage Booking</a>
+        }
+    </div>
+</div>
+
+@if (Model.Trip.ScheduleChanged)
+{
+    <!-- Schedule Changed notice: airline-initiated timing change, shown with old vs new times -->
+    <div class="alert alert-warning schedule-changed-notice mb-4" role="alert">
+        <div class="d-flex align-items-start gap-2">
+            <span class="schedule-changed-icon"><partial name="_Icon" model='"alert"' /></span>
+            <div>
+                <strong>Schedule Changed — flight @Model.Trip.ChangedFlightNumber</strong>
+                <p class="mb-2 small">This flight's timing was updated by the airline after your booking was made.</p>
+                <div class="schedule-changed-times">
+                    <div><span class="text-muted small d-block">Previous</span>
+                        <span class="text-decoration-line-through">@Model.Trip.PreviousDeparture?.ToString("dd MMM HH:mm") – @Model.Trip.PreviousArrival?.ToString("dd MMM HH:mm")</span></div>
+                    <span class="schedule-changed-arrow">→</span>
+                    <div><span class="text-muted small d-block">Updated</span>
+                        <strong>@Model.Trip.NewDeparture?.ToString("dd MMM HH:mm") – @Model.Trip.NewArrival?.ToString("dd MMM HH:mm")</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.Trip.Status == "Blocked")
+{
+    <div class="alert alert-info">
+        Seats are held at no cost until <strong>@Model.BlockExpiresLocal?.ToString("dd MMM yyyy HH:mm") UTC</strong>; after that the block is released automatically.
+        @Model.ReminderText
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel-card mb-4">
+            <h6 class="panel-title">Flight Information</h6>
+            @foreach (var seg in Model.Segments)
+            {
+                <dl class="detail-list">
+                    <div><dt>Flight</dt><dd>@seg.FlightNumber · @seg.FromIata → @seg.ToIata</dd></div>
+                    <div><dt>Departs (local)</dt><dd>@seg.Departure.ToString("ddd dd MMM yyyy HH:mm") (@seg.DepartureZone)</dd></div>
+                    <div><dt>Arrives (local)</dt><dd>@seg.Arrival.ToString("ddd dd MMM yyyy HH:mm") (@seg.ArrivalZone)</dd></div>
+                    <div><dt>Aircraft</dt><dd>@seg.Aircraft · @seg.Airline</dd></div>
+                </dl>
+                <hr />
+            }
+            <dl class="detail-list">
+                <div><dt>Travel Class</dt><dd>@Model.Trip.TravelClass</dd></div>
+                <div><dt>Cabin preference</dt><dd>@Model.SmokingPreference</dd></div>
+                <div><dt>Sky Miles</dt><dd>@Model.SkyMilesEarned.ToString("N0") (net for this booking)</dd></div>
+            </dl>
+        </div>
+        <div class="panel-card mb-4">
+            <h6 class="panel-title">Passengers</h6>
+            <ul class="mb-0">@foreach (var p in Model.Passengers) { <li>@p</li> }</ul>
+            @if (Model.SeatLines.Any()) { <hr /><h6 class="small text-muted text-uppercase">Seats</h6><ul class="mb-0 small">@foreach (var l in Model.SeatLines) { <li>@l</li> }</ul> }
+        </div>
+        <div class="panel-card">
+            <h6 class="panel-title">History</h6>
+            <ul class="small mb-0">@foreach (var h in Model.History) { <li>@h</li> }</ul>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel-card mb-4">
+            <h6 class="panel-title">Payment Summary</h6>
+            <dl class="detail-list">
+                <div class="detail-total"><dt>Total</dt><dd>$@Model.Trip.Amount.ToString("N2")</dd></div>
+                <div><dt>Payment Method</dt><dd>@Model.PaymentMethod</dd></div>
+            </dl>
+            @foreach (var p in Model.Payments)
+            {
+                <div class="small border-top pt-2 mt-2">
+                    <strong>@p.Kind</strong> — @p.Status<br />
+                    @(p.IsRefund ? "−" : "")$@p.Amount.ToString("N2") · @p.Reference<br />
+                    <span class="text-muted">@p.DateUtc.ToString("dd MMM yyyy HH:mm") UTC</span>
+                </div>
+            }
+            <p class="text-muted small mt-3 mb-0">All payments and refunds are simulated; no real money moves.</p>
+        </div>
+        <div class="panel-card">
+            <h6 class="panel-title">Cancellation Rules</h6>
+            <table class="table staff-table mb-0">
+                <thead><tr><th>Applicable date range</th><th>Refundable</th></tr></thead>
+                <tbody>@foreach (var r in Model.RefundRules) { <tr><td>@r.Range</td><td>@r.Percent%</td></tr> }</tbody>
+            </table>
+        </div>
+    </div>
+</div>

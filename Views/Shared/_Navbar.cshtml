@@ -1,0 +1,45 @@
+<nav class="navbar navbar-expand-lg navbar-aeroflow sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+            <img src="~/images/AeroFlow-logo.png" alt="AeroFlow logo" class="brand-logo" />
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Index">Book a Flight</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="FlightDetails">Flight Details</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="About">About Us</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Contact">Contact</a>
+                </li>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-outline-navy btn-sm" asp-controller="@(User.IsInRole("Admin") || User.IsInRole("Clerk") ? "Staff" : "Customer")" asp-action="@(User.IsInRole("Admin") || User.IsInRole("Clerk") ? "Index" : "Dashboard")">@(User.IsInRole("Admin") || User.IsInRole("Clerk") ? "Staff Desk" : "My Account")</a>
+                    </li>
+                    <li class="nav-item">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline"><button type="submit" class="btn btn-brand btn-sm">Sign out</button></form>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-outline-navy btn-sm" asp-controller="Account" asp-action="Login">Sign In</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-brand btn-sm" asp-controller="Account" asp-action="Register">Create Account</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>

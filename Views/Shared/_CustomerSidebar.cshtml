@@ -1,0 +1,29 @@
+@{
+    string current = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string IsActive(string action) => current.Equals(action, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<aside class="dashboard-sidebar" id="dashboardSidebar">
+    <div class="dashboard-brand">
+        <a asp-controller="Home" asp-action="Index">
+            <img src="~/images/AeroFlow-logo.png" style="filter: brightness(0) invert(1);" alt="AeroFlow logo" class="brand-logo" />
+        </a>
+    </div>
+    <nav class="dashboard-nav">
+        <a class="dashboard-nav-link @IsActive("Dashboard")" asp-controller="Customer" asp-action="Dashboard">
+            <i class="bi-grid"></i> Dashboard
+        </a>
+        <a class="dashboard-nav-link @IsActive("MyTrips")" asp-controller="Customer" asp-action="MyTrips">
+            <i class="bi-suitcase"></i> My Trips
+        </a>
+        <a class="dashboard-nav-link @IsActive("FlightStatus")" asp-controller="Customer" asp-action="FlightStatus">
+            <i class="bi-search"></i> Flight Status
+        </a>
+        <a class="dashboard-nav-link @IsActive("Profile")" asp-controller="Customer" asp-action="Profile">
+            <i class="bi-person"></i> Profile
+        </a>
+        <hr class="dashboard-nav-divider" />
+        <a class="dashboard-nav-link" asp-controller="Home" asp-action="Index">
+            <i class="bi-box-arrow-left"></i> Back to Website
+        </a>
+    </nav>
+</aside>
